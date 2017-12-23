@@ -1,4 +1,4 @@
-# SkyBell HD Device/Cloud CoAP Usage
+# SkyBell HD Doorbell/Cloud CoAP Usage
 
 :warning: *The following description is based on sniffing the (encrypted) packets sent and received by a SkyBell HD doorbell. There may be significant errors and omissions.*
 
