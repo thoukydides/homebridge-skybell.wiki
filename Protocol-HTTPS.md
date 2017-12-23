@@ -78,7 +78,7 @@ Logout from the SkyBell cloud. The `<App_UUID>` (see [Request Headers](Request-H
 Example request body:
 ```JSON
 {
-    appId: "B3A12056-1830-5AAD-BC8D-57790E5A476A"
+    "appId": "B3A12056-1830-5AAD-BC8D-57790E5A476A"
 }
 ```
 
