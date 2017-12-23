@@ -1,4 +1,5 @@
 * [Project Home](https://github.com/thoukydides/homebridge-skybell)
 * SkyBell HD Protocol
   * [[Overview|Protocol Overview]]
-  * [[Doorbell ↔ Cloud CoAP|Protocol CoAP]]
+  * [[App ↔ Cloud (HTTPS)|Protocol HTTPS]]
+  * [[Doorbell ↔ Cloud (CoAP)|Protocol CoAP]]
