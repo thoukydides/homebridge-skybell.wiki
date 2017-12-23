@@ -455,7 +455,6 @@ Name                 | Configures       | Value
 `motion_policy`      | Motion Detection | `disabled` or `call`
 `motion_threshold`   | Motion Detection | `100` (low), `50` (medium), or `32` (high)
 `video_profile`      | Image Quality    | `0` (1080p), `1` (720p), `2` (720p), or `3` (480p)
-`speaker_volume`     | Speaker Volume   | integer
 
 These additional settings are not normally user-accessible *(and hence should probably not be modified)*:
 
@@ -470,7 +469,7 @@ Name                 | Value
 `do_not_ring`        | `true` or `false`
 `ring_tone`          | integer
 `mic_volume`         | integer
-
+`speaker_volume`     | integer
 
 Example request body (to set the LED to maximum brightness cold white):
 ```
