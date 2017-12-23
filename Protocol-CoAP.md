@@ -1,6 +1,6 @@
 # SkyBell HD Doorbell ↔ Cloud CoAP Usage
 
-:warning: *The following description is based on the [reverse engineering](https://github.com/MisterWil/skybellpy) by Wil Schrader plus some additional experimentation. There may be significant errors and omissions.*
+:warning: *The following description is based on sniffing the (encrypted) packets sent and received by a SkyBell HD doorbell. There may be significant errors and omissions.*
 
 When originally launched the SkyBell HD exchanged CoAP (Constrained Application Protocol) messages with its cloud services without any encryption, authentication or integrity checking (as reported at Purdue University's [The 2017 Annual CERIAS Information Security Symposium](https://www.cerias.purdue.edu/assets/symposium/2017-posters/E30-545.pdf)). This made it easy to sniff exchanges and identify interesting events such as button presses and motion detection.
 
