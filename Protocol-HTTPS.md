@@ -14,8 +14,8 @@ Header                 | Value                   | Comments
 ---------------------- | ----------------------- | --------
 `Content_Type:`        | `application/json`      | The body of the request (if any) and response is always JSON encoded.
 `Authorization:`       | `Bearer <Access_Token>` | The `<Access_Token>` is obtained from the [Login](#Login) request, and is specific to a single `<App_UUID>` and `<Client_UUID>`. This header may be omitted from the Login request itself.
-`x_skybell_app_id:`    | `<App_UUID>`            | The SkyBell HD app uses a version 5 UUID ([RFC 4122](https://tools.ietf.org/html/rfc4122)). However, any random UUID can be used, as long as it is kept constant during a session.
-`x_skybell_client_id:` | `<Client_UUID>`         | This is used to distinguish between concurrent calls to the same doorbell.
+`x_skybell_app_id:`    | `<App_UUID>`            | This identifies a particular mobile device that can receive notifications. The SkyBell HD app uses a version 5 UUID ([RFC 4122](https://tools.ietf.org/html/rfc4122)). If notifications are being used then this needs to be constant for a particular device, otherwise any random UUID can be used.
+`x_skybell_client_id:` | `<Client_UUID>`         | This is used to distinguish between concurrent calls to the same doorbell. Any random UUID can be used, as long as the same value is used to start and stop a call.
 
 ## Methods
 
