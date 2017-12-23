@@ -13,9 +13,9 @@ Each HTTPS request should include the following headers:
 Header                 | Value                   | Comments
 ---------------------- | ----------------------- | --------
 `Content_Type:`        | `application/json`      | The body of the request (if any) and response is always JSON encoded.
-`Authorization:`       | `Bearer <Access_Token>` | The `<Access_Token>` is obtained from the [Login](#Login) request, and is specific to a single `<App_ID>` and `<Client_ID>`. This header may be omitted from the Login request itself.
-`x_skybell_app_id:`    | `<App_ID>`              | The SkyBell HD app uses a version 5 UUID ([RFC 4122](https://tools.ietf.org/html/rfc4122)). However, any random UUID can be used, as long as it is kept constant during a session.
-`x_skybell_client_id:` | `<Client_ID>`           | This is used to distinguish between concurrent calls to the same doorbell.
+`Authorization:`       | `Bearer <Access_Token>` | The `<Access_Token>` is obtained from the [Login](#Login) request, and is specific to a single `<App_UUID>` and `<Client_UUID>`. This header may be omitted from the Login request itself.
+`x_skybell_app_id:`    | `<App_UUID>`            | The SkyBell HD app uses a version 5 UUID ([RFC 4122](https://tools.ietf.org/html/rfc4122)). However, any random UUID can be used, as long as it is kept constant during a session.
+`x_skybell_client_id:` | `<Client_UUID>`         | This is used to distinguish between concurrent calls to the same doorbell.
 
 ## Methods
 
@@ -68,6 +68,20 @@ The returned `access_token` should be included in the `Authorization:` header of
 
 The top-level `id` value (`734645249844ae47b3e020db` in this example) can be used for the `<User_ID>` in other requests that need to identify a specific user.
 
+### Logout
+
+```HTTP
+POST https://cloud.myskybell.com/api/v3/logout
+```
+Logout from the SkyBell cloud. The `<App_UUID>` (see [Request Headers](Request-Headers)) needs to be provided.
+
+Example request body:
+```JSON
+{
+    appId: "B3A12056-1830-5AAD-BC8D-57790E5A476A"
+}
+```
+
 ### Get Applications
 
 ```HTTP
@@ -101,7 +115,7 @@ Example response body:
 }]
 
 ```
-The `id` values can be used for the `<App_ID>` (combined with the same `User_ID`) in other requests that idnetify a specific app.
+The `id` values can be used for the `<App_ID>` (combined with the same `User_ID`) in other requests that identify a specific app. This is different from the `<App_UUID>` which is provided as the `appId` value.
 
 ### Get Application Subscriptions
 
@@ -536,7 +550,7 @@ POST https://cloud.myskybell.com/api/v3/devices/<Device_ID>/calls/
 ```
 Start a *Watch Live* call to the doorbell identified by `<Device_ID>`. This returns the SRTP settings and initiates the camera (`incomingVideo`) and microphone (`incomingAudio`) streams from the doorbell.
 
-Only a single call to each doorbell is supported per `<Client_ID>` (see [Request Headers](Request-Headers)).
+Only a single call to each doorbell is supported per `<Client_UUID>` (see [Request Headers](Request-Headers)).
 
 This method is **not** used to retrieve recorded videos; they are not streamed over SRTP.
 
@@ -589,4 +603,4 @@ Use [Stop Call](#Stop-Call) to terminate the SRTP streams.
 ```HTTP
 DELETE https://cloud.myskybell.com/api/v3/devices/<Device_ID>/calls/
 ```
-Terminate the SRTP streams initiated using [Start Call](Start-Call) as by the combination of `<Device_ID>` and `<Client_ID>`.
+Terminate the SRTP streams initiated using [Start Call](Start-Call) as by the combination of `<Device_ID>` and `<Client_UUID>`.
