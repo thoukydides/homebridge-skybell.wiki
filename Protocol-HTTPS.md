@@ -13,7 +13,7 @@ Each HTTPS request should include the following headers:
 Header                 | Value                   | Comments
 ---------------------- | ----------------------- | --------
 `Content_Type:`        | `application/json`      | The body of the request (if any) and response is always JSON encoded.
-`Authorization:`       | `Bearer <Access_Token>` | The `<Access_Token>` is obtained from the [Login](#Login) request, and is specific to a single `<App_UUID>` and `<Client_UUID>`. This header may be omitted from the Login request itself.
+`Authorization:`       | `Bearer <Access_Token>` | The `<Access_Token>` is obtained from the [Login](#login) request, and is specific to a single `<App_UUID>` and `<Client_UUID>`. This header may be omitted from the Login request itself.
 `x_skybell_app_id:`    | `<App_UUID>`            | This identifies a particular mobile device that can receive mobile push notifications. The SkyBell HD app uses a version 5 UUID ([RFC 4122](https://tools.ietf.org/html/rfc4122)). If notifications are being used then this needs to be constant for a particular device, otherwise any random UUID can be used.
 `x_skybell_client_id:` | `<Client_UUID>`         | This is used to distinguish between concurrent calls to the same doorbell. Any random UUID can be used, as long as the same value is used to start and stop a call.
 
@@ -76,24 +76,25 @@ This error is misleading. There should not be an equal-sign in the `Authorizatio
 
 The following requests are supported:
 <!-- ToC -->
-* [Login](#Login)
-* [Logout](#Logout)
+* [Login](#login)
+* [Logout](#logout)
 * Call
-  * [Start](#Call-Start)
-  * [Stop](#Call-Stop)
+  * [Start](#call-start)
+  * [Stop](#call-stop)
+* [Change Device Settings](#change-device-settings)
 * Get
-  * [Activity List](#Get-Activity-List)
-  * [Application Subscriptions](#Get-Application-Subscriptions)
-  * [Applications List](#Get-Applications-List)
-  * [Avatar](#Get-Avatar)
-  * [Device Information](#Get-Device-Information)
-  * [Device Settings](#Get-Device-Settings)
-  * [Devices List](#Get-Devices-List)
-  * [Subscriptions List](#Get-Subscriptions-List)
-  * [User Information](#Get-User-Information)
-* [Register Application](#Register-Application)
+  * [Activity List](#get-activity-list)
+  * [Application Subscriptions](#get-application-subscriptions)
+  * [Applications List](#get-applications-list)
+  * [Avatar](#get-avatar)
+  * [Device Information](#get-device-information)
+  * [Device Settings](#get-device-settings)
+  * [Devices List](#get-devices-list)
+  * [Subscriptions List](#get-subscriptions-list)
+  * [User Information](#get-user-information)
+* [Register Application](#register-application)
 
-The [Login](#Login) request must be used to obtain an `<Access_Token>` before any of the other requests can be used.
+The [Login](#login) request must be used to obtain an `<Access_Token>` before any of the other requests can be used.
 
 ### Login
 
@@ -216,7 +217,7 @@ The streams use the SRTP default AES Counter Mode cipher (`AES_CM_128_HMAC_SHA1_
 
 The `ssrc` values are the Synchronisation Source identifier for the SRTP streams.
 
-Use the [Call Stop](#Call-Stop) request to terminate the SRTP streams.
+Use the [Call Stop](#call-stop) request to terminate the SRTP streams.
 
 ### Call Stop
 
@@ -463,7 +464,7 @@ Example response body:
 ```HTTP
 GET https://cloud.myskybell.com/api/v3/users/<User_ID>/app_installs/
 ```
-Retrieve a list of all apps that have registered with the SkyBell cloud services via the [Register](#Register) request by the user identified by their `User_ID`.
+Retrieve a list of all apps that have registered with the SkyBell cloud services via the [Register Application](#register-application) request by the user identified by their `User_ID`.
 
 Example response body:
 ```JSON
@@ -579,7 +580,7 @@ Example response body:
 }
 ```
 
-Refer to the description of [Change Device Settings](#Change_Device_Settings) for an explanation of the returned values.
+Refer to the description of [Change Device Settings](#change_device_settings) for an explanation of the returned values.
 
 ### Get Devices List
 
@@ -664,7 +665,7 @@ The top-level `id` value (`7686c1d0e6d4757bc52bcf20` in this example) can be use
 GET https://cloud.myskybell.com/api/v3/users/me/
 GET https://cloud.myskybell.com/api/v3/users/<User_ID>
 ```
-Request information about either the logged-in user or a specific user identified by their `User_ID`. The response is the same as for the [Login](#Login) request except that it does not include an `access_token` value.
+Request information about either the logged-in user or a specific user identified by their `User_ID`. The response is the same as for the [Login](#login) request except that it does not include an `access_token` value.
 
 Example response body:
 ```JSON

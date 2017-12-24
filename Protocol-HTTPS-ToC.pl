@@ -52,7 +52,7 @@ print $out $prologue;
 my ($prefix, $indent) = ('', '');
 foreach my $name (@ordered)
 {
-    my $anchor = $name;
+    my $anchor = lc $name;
     $anchor =~ tr/ /-/;
     if ($name =~ /^(\S+) (.*)$/ and 1 < $prefixes{$1})
     {
