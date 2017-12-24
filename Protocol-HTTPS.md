@@ -223,7 +223,7 @@ Use the [Call Stop](#Call-Stop) request to terminate the SRTP streams.
 ```HTTP
 DELETE https://cloud.myskybell.com/api/v3/devices/<Device_ID>/calls/
 ```
-Terminate the SRTP streams initiated using [Start Call](Start-Call) as by the combination of `<Device_ID>` and `<Client_UUID>`.
+Terminate the SRTP streams initiated using the [Call Start](Call-Start) request for the combination of `<Device_ID>` and `<Client_UUID>`.
 
 Neither the request nor the response has a body.
 
