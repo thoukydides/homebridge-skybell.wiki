@@ -17,6 +17,61 @@ Header                 | Value                   | Comments
 `x_skybell_app_id:`    | `<App_UUID>`            | This identifies a particular mobile device that can receive mobile push notifications. The SkyBell HD app uses a version 5 UUID ([RFC 4122](https://tools.ietf.org/html/rfc4122)). If notifications are being used then this needs to be constant for a particular device, otherwise any random UUID can be used.
 `x_skybell_client_id:` | `<Client_UUID>`         | This is used to distinguish between concurrent calls to the same doorbell. Any random UUID can be used, as long as the same value is used to start and stop a call.
 
+## Response Status
+
+Successful requests return a `2xx` status code, e.g.:
+* `200 OK`
+* `202 Accepted`
+
+Errors are indicated by a `4xx` status code, e.g.:
+* `400 Bad Request`
+* `401 Unauthorized`
+* `403 Forbidden`
+* `410 Gone`
+
+### Error Message
+
+An additional message description is sometimes available in the response body. However, the format of the response can vary.
+
+The error message is usually available as `message`:
+```JSON
+{
+    "message": "No room is setup for this device"
+}
+```
+A `name` for the error may also be included:
+```JSON
+{
+    "name":    "NotFound",
+    "message": "Invalid device ID."
+}
+```
+Sometimes the `message` includes escaped JSON encoding:
+```JSON
+{
+    "name":    "StatusCodeError",
+    "message": "401 - {\"error\":\"invalid_client\",\"error_description\":\"User not found\"}"
+}
+```
+However, occasionally the error message appears as `error.message`:
+```JSON
+{
+    "error": {
+        "message": "Can not query users besides /me "
+    }
+}
+```
+
+### Misleading Error Messages
+
+Malformed requests frequently trigger an error message that looks like:
+```JSON
+{
+    "message": "'ae5ecc79f15c193ee322de514982af67995692121d2cdabd7f8157fc9edb2bc7e6c135bcbbf85fb532a531310e94d3b65399b49ecc6d7a7bd712d144feda7417531c94b0fab7d0267d3fbf0a9445a7417914a72f25e74829015b5eb44e1e2f2c708b2ef42554f9b7cb7d56df31ed90a708169c74be3337779f44fdb4b8d32754' not a valid key=value pair (missing equal-sign) in Authorization header: 'Bearer ae5ecc79f15c193ee322de514982af67995692121d2cdabd7f8157fc9edb2bc7e6c135bcbbf85fb532a531310e94d3b65399b49ecc6d7a7bd712d144feda7417531c94b0fab7d0267d3fbf0a9445a7417914a72f25e74829015b5eb44e1e2f2c708b2ef42554f9b7cb7d56df31ed90a708169c74be3337779f44fdb4b8d32754'."
+}
+```
+This error is misleading. There should not be an equal-sign in the `Authorization` header. A space is used to separate `Bearer` and `<Token>`.
+
 ## Requests
 
 The following requests are supported:
@@ -103,6 +158,11 @@ Example request body:
 }
 ```
 
+Example response body:
+```JSON
+{}
+```
+
 ### Call Start
 
 ```HTTP
@@ -163,7 +223,11 @@ Use [Stop Call](#Stop-Call) to terminate the SRTP streams.
 ```HTTP
 DELETE https://cloud.myskybell.com/api/v3/devices/<Device_ID>/calls/
 ```
-Terminate the SRTP streams initiated using [Start Call](Start-Call) as by the combination of `<Device_ID>` and `<Client_UUID>`.### Change Device Settings
+Terminate the SRTP streams initiated using [Start Call](Start-Call) as by the combination of `<Device_ID>` and `<Client_UUID>`.
+
+Neither the request nor the response has a body.
+
+### Change Device Settings
 
 ```HTTP
 PATCH https://cloud.myskybell.com/api/v3/subscriptions/<Subscription_ID>/settings/
@@ -209,6 +273,11 @@ Example request body (to set the LED to maximum brightness cold white):
     "green_b":       "235",
     "led_intensity": "100"
 }
+```
+
+Example response body:
+```JSON
+{}
 ```
     
 ### Get Activity List
@@ -639,4 +708,3 @@ Example request body:
     "token":    "FC69F14EDDADD554614AADE4AD06B6AB7E0DEE8163C7E14BBDB6D3E74B2B2B62"
 }
 ```
-
