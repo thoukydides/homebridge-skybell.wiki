@@ -14,7 +14,7 @@ Header                 | Value                   | Comments
 ---------------------- | ----------------------- | --------
 `Content_Type:`        | `application/json`      | The body of the request (if any) and response is always JSON encoded.
 `Authorization:`       | `Bearer <Access_Token>` | The `<Access_Token>` is obtained from the [Login](#Login) request, and is specific to a single `<App_UUID>` and `<Client_UUID>`. This header may be omitted from the Login request itself.
-`x_skybell_app_id:`    | `<App_UUID>`            | This identifies a particular mobile device that can receive notifications. The SkyBell HD app uses a version 5 UUID ([RFC 4122](https://tools.ietf.org/html/rfc4122)). If notifications are being used then this needs to be constant for a particular device, otherwise any random UUID can be used.
+`x_skybell_app_id:`    | `<App_UUID>`            | This identifies a particular mobile device that can receive mobile push notifications. The SkyBell HD app uses a version 5 UUID ([RFC 4122](https://tools.ietf.org/html/rfc4122)). If notifications are being used then this needs to be constant for a particular device, otherwise any random UUID can be used.
 `x_skybell_client_id:` | `<Client_UUID>`         | This is used to distinguish between concurrent calls to the same doorbell. Any random UUID can be used, as long as the same value is used to start and stop a call.
 
 ## Methods
@@ -26,13 +26,13 @@ POST https://cloud.myskybell.com/api/v3/login/
 ```
 This method is primarily used to obtain the `<Access_Token>` for all other requests. It also returns the user's real name and details of third-party integrations (including their OAuth 2.0 access tokens).
 
-The values of `user` and `pass` should be set to the email address and password used to log into the SkyBell HD app.
+The values of `username` and `password` should be set to the email address and password used to log into the SkyBell HD app.
 
 Example request body:
 ```JSON
 {
-    "user": "skybell@gmail.com",
-    "pass": "Passw0rd!"
+    "username": "skybell@gmail.com",
+    "password": "Passw0rd!"
 }
 ```
 
@@ -82,12 +82,28 @@ Example request body:
 }
 ```
 
+### Register
+
+```HTTP
+POST https://cloud.myskybell.com/api/v3/register/
+```
+Register an application to receive mobile push notifications from [Amazon SNS Mobile Push Notifications](http://docs.aws.amazon.com/sns/latest/dg/SNSMobilePush.html). Use the `<App_UUID>` (see [Request Headers](Request-Headers)) for `appId`. Set `token` to the *device token* for APNs (Apple Push Notification service) or the *registration ID* for GCM (Google Cloud Messaging for Android).
+
+Example request body:
+```JSON
+{
+    "appId":    "A31E7DF3-E0A1-5422-B7C9-68526B43EDF9",
+    "protocol": "apns",
+    "token":    "FC69F14EDDADD554614AADE4AD06B6AB7E0DEE8163C7E14BBDB6D3E74B2B2B62"
+}
+```
+
 ### Get Applications
 
 ```HTTP
 GET https://cloud.myskybell.com/api/v3/users/<User_ID>/app_installs/
 ```
-Retrieve a list of all apps that have registered with the SkyBell cloud services by the user identified by their `User_ID`.
+Retrieve a list of all apps that have registered with the SkyBell cloud services via the [Register](#Register) method by the user identified by their `User_ID`.
 
 Example response body:
 ```JSON
@@ -122,7 +138,7 @@ The `id` values can be used for the `<App_ID>` (combined with the same `User_ID`
 ```HTTP
 GET https://cloud.myskybell.com/api/v3/users/<User_ID>/app_installs/<App_ID>/subscriptions/<Subscription_ID>/settings
 ```
-Retrieve a list of notifications that the app identified by `<User_ID>` and `<App_ID>` has registered to receive from the device identified by `<Subscription_ID>`. The notifications are sent via [Amazon SNS Mobile Push Notifications](http://docs.aws.amazon.com/sns/latest/dg/SNSMobilePush.html) as identified by the `endpointArn` returned by the [Get Applications](#Get-Applications) request.
+Retrieve a list of topics for which the app identified by `<User_ID>` and `<App_ID>` has subscribed to receive mobile push notifications from the device identified by `<Subscription_ID>`.
 
 Example response body:
 ```JSON
@@ -303,7 +319,7 @@ Example response body:
 ```HTTP
 GET https://cloud.myskybell.com/api/v3/subscriptions?include=owner
 ```
-Obtain a list of subscriptions (combination of `<User_ID>` and `<Device_ID>`) from which an app may register to receive notifications.
+Obtain a list of subscriptions (combination of `<User_ID>` and `<Device_ID>`) from which an app may register to receive mobile push notifications.
 
 Example response body:
 ```JSON
