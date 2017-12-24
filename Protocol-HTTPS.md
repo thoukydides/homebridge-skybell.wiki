@@ -17,14 +17,35 @@ Header                 | Value                   | Comments
 `x_skybell_app_id:`    | `<App_UUID>`            | This identifies a particular mobile device that can receive mobile push notifications. The SkyBell HD app uses a version 5 UUID ([RFC 4122](https://tools.ietf.org/html/rfc4122)). If notifications are being used then this needs to be constant for a particular device, otherwise any random UUID can be used.
 `x_skybell_client_id:` | `<Client_UUID>`         | This is used to distinguish between concurrent calls to the same doorbell. Any random UUID can be used, as long as the same value is used to start and stop a call.
 
-## Methods
+## Requests
+
+The following requests are supported:
+<!-- ToC -->
+* [Login](#Login)
+* [Logout](#Logout)
+* Call
+  * [Start](#Call-Start)
+  * [Stop](#Call-Stop)
+* Get
+  * [Activity List](#Get-Activity-List)
+  * [Application Subscriptions](#Get-Application-Subscriptions)
+  * [Applications List](#Get-Applications-List)
+  * [Avatar](#Get-Avatar)
+  * [Device Information](#Get-Device-Information)
+  * [Device Settings](#Get-Device-Settings)
+  * [Devices List](#Get-Devices-List)
+  * [Subscriptions List](#Get-Subscriptions-List)
+  * [User Information](#Get-User-Information)
+* [Register Application](#Register-Application)
+
+The [Login](#Login) request must be used to obtain an `<Access_Token>` before any of the other requests can be used.
 
 ### Login
 
 ```HTTP
 POST https://cloud.myskybell.com/api/v3/login/
 ```
-This method is primarily used to obtain the `<Access_Token>` for all other requests. It also returns the user's real name and details of third-party integrations (including their OAuth 2.0 access tokens).
+This request is primarily used to obtain the `<Access_Token>` for all other requests. It also returns the user's real name and details of third-party integrations (including their OAuth 2.0 access tokens).
 
 The values of `username` and `password` should be set to the email address and password used to log into the SkyBell HD app.
 
@@ -82,56 +103,145 @@ Example request body:
 }
 ```
 
-### Register
+### Call Start
 
 ```HTTP
-POST https://cloud.myskybell.com/api/v3/register/
+POST https://cloud.myskybell.com/api/v3/devices/<Device_ID>/calls/
 ```
-Register an application to receive mobile push notifications from [Amazon SNS Mobile Push Notifications](http://docs.aws.amazon.com/sns/latest/dg/SNSMobilePush.html). Use the `<App_UUID>` (see [Request Headers](Request-Headers)) for `appId`. Set `token` to the *device token* for APNs (Apple Push Notification service) or the *registration ID* for GCM (Google Cloud Messaging for Android).
+Start a *Watch Live* call to the doorbell identified by `<Device_ID>`. This returns the SRTP settings and initiates the camera (`incomingVideo`) and microphone (`incomingAudio`) streams from the doorbell.
 
-Example request body:
+Only a single call to each doorbell is supported per `<Client_UUID>` (see [Request Headers](Request-Headers)).
+
+This request is **not** used to retrieve recorded videos; they are not streamed over SRTP.
+
+Example response body:
 ```JSON
 {
-    "appId":    "A31E7DF3-E0A1-5422-B7C9-68526B43EDF9",
-    "protocol": "apns",
-    "token":    "FC69F14EDDADD554614AADE4AD06B6AB7E0DEE8163C7E14BBDB6D3E74B2B2B62"
+    "deviceId":        "ebe04fdd543efab2674f5349",
+    "incomingAudio": {
+        "server":      "52.11.170.183",
+        "encoding":    "S16LE",
+        "protocol":    "SRTP",
+        "sampleRate":  8000,
+        "channels":    1,
+        "payloadType": 97,
+        "key":         "MTIzNDU2Nzg5MDEyMzQ1NjEyMzQ1Njc4OTAxMjM0",
+        "ssrc":        3619938510,
+        "port":        23742
+    },
+    "audio": {
+        "server":      "52.11.170.183",
+        "port":        23742,
+        "encoding":    "S16LE",
+        "protocol":    "SRTP",
+        "sampleRate":  8000,
+        "channels":    "1",
+        "payloadType": 97,
+        "key":         "MTIzNDU2Nzg5MDEyMzQ1NjEyMzQ1Njc4OTAxMjM0",
+        "ssrc":        692684419
+    },
+    "incomingVideo": {
+        "server":      "52.11.170.183",
+        "encoding":    "H264",
+        "protocol":    "SRTP",
+        "sampleRate":  90000,
+        "payloadType": 96,
+        "key":         "MTIzNDU2Nzg5MDEyMzQ1NjEyMzQ1Njc4OTAxMjM0",
+        "ssrc":        606897290,
+        "port":        23740
+    }
 }
 ```
+The streams use the SRTP default AES Counter Mode cipher (`AES_CM_128_HMAC_SHA1_80`). The `key` fields are the Base64-encoded representation of the 16-byte *key* concatenated with the 14-byte *salt*.
 
-### Get Applications
+The `ssrc` values are the Synchronisation Source identifier for the SRTP streams.
+
+Use [Stop Call](#Stop-Call) to terminate the SRTP streams.
+
+### Call Stop
 
 ```HTTP
-GET https://cloud.myskybell.com/api/v3/users/<User_ID>/app_installs/
+DELETE https://cloud.myskybell.com/api/v3/devices/<Device_ID>/calls/
 ```
-Retrieve a list of all apps that have registered with the SkyBell cloud services via the [Register](#Register) method by the user identified by their `User_ID`.
+Terminate the SRTP streams initiated using [Start Call](Start-Call) as by the combination of `<Device_ID>` and `<Client_UUID>`.### Change Device Settings
+
+```HTTP
+PATCH https://cloud.myskybell.com/api/v3/subscriptions/<Subscription_ID>/settings/
+PATCH https://cloud.myskybell.com/api/v3/devices/<Device_ID>/settings/
+```
+Modify any combination of a doorbell's settings, identified either by `<Subscription_ID>` or `<Device_ID>`.
+
+The following settings correspond to configuration items within the SkyBell HD app:
+
+Name                 | Configures       | Value
+-------------------- | ---------------- | -----
+`green_r`            | LED              | `0` - `255`
+`green_g`            | LED              | `0` - `255`
+`green_b`            | LED              | `0` - `255`
+`led_intensity`      | LED              | `0` (off), `25` (low), `62` (medium), or `100` (high)
+`do_not_disturb`     | Indoor Chime     | `true` (indoor chime disabled) or `false`
+`digital_doorbell`   | Indoor Chime     | `true` or `false`
+`chime_level`        | Outdoor Chime    | `0` (outdoor chime off),  `1` (low),  `2` (medium), or `3` (high)
+`motion_policy`      | Motion Detection | `disabled` or `call`
+`motion_threshold`   | Motion Detection | `100` (low), `50` (medium), or `32` (high)
+`video_profile`      | Image Quality    | `0` (1080p), `1` (720p), `2` (720p), or `3` (480p)
+
+These additional settings are not normally user-accessible *(and hence should probably not be modified)*:
+
+Name                 | Value
+-------------------- | -----
+`low_front_led_dac`  | integer
+`med_front_led_dac`  | integer
+`high_front_led_dac` | integer
+`low_lux_threshold`  | integer
+`med_lux_threshold`  | integer
+`high_lux_threshold` | integer
+`do_not_ring`        | `true` or `false`
+`ring_tone`          | integer
+`mic_volume`         | integer
+`speaker_volume`     | integer
+
+Example request body (to set the LED to maximum brightness cold white):
+```
+{
+    "green_r":       "255",
+    "green_g":       "247",
+    "green_b":       "235",
+    "led_intensity": "100"
+}
+```
+    
+### Get Activity List
+
+```HTTP
+GET https://cloud.myskybell.com/api/v3/subscriptions/<Subscription_ID>/activities/
+GET https://cloud.myskybell.com/api/v3/devices/<Device_ID>/activities/
+```
+
+Poll the list of videos that have been recorded by a doorbell, identified either by `<Subscription_ID>` or `<Device_ID>`. This is updated after the doorbell has finished its recording and pushed the video to the cloud services.
 
 Example response body:
 ```JSON
 [{
-    "appId":       "A31E7DF3-E0A1-5422-B7C9-68526B43EDF9",
-    "currentUser": "734645249844ae47b3e020db",
-    "token":       "FC69F14EDDADD554614AADE4AD06B6AB7E0DEE8163C7E14BBDB6D3E74B2B2B62",
-    "protocol":    "apns",
-    "state":       "enabled",
-    "createdAt":   "2017-01-05T13:29:48.847Z",
-    "updatedAt":   "2017-01-05T13:29:48.847Z",
-    "endpointArn": "arn:aws:sns:us-west-2:394986918768:endpoint/APNS/skybell-v3/c2b82795-849e-3dfe-be21-281290257d06",
-    "id":          "6792a8b9a80d64ff86237008"
-},
-{
-    "appId":       "B3A12056-1830-5AAD-BC8D-57790E5A476A",
-    "currentUser": "734645249844ae47b3e020db",
-    "token":       "CEA2ACE503FAA23F8FBC5E15A5A55796D415DA7B4A2F59C11004458F58E51599",
-    "protocol":    "apns",
-    "state":       "enabled",
-    "createdAt":   "2017-02-23T08:43:24.723Z",
-    "updatedAt":   "2017-05-12T13:23:01.920Z",
-    "endpointArn": "arn:aws:sns:us-west-2:394986918768:endpoint/APNS/skybell-v3/1a7864ac-d0a4-3a7a-9ebf-f875a748ccb2",
-    "id":          "895dc5e56c5f3be0780e3e8d"
+    "_id":          "936017acd9d0af411ce7a93b",
+    "updatedAt":    "2017-05-12T13:23:01.920Z",
+    "createdAt":    "2017-05-12T13:23:01.920Z",
+    "device":       "ebe04fdd543efab2674f5349",
+    "callId":       "a075fece-0afd-5cb7-ba18-37f575007729",
+    "event":        "device:sensor:button",
+    "state":        "ready",
+    "ttlStartDate": "2017-05-12T13:23:01.920Z",
+    "videoState":   "download:ready",
+    "id":           "936017acd9d0af411ce7a93b",
+    "media":        "https://skybell-thumbnails-stage.s3.amazonaws.com/ebe04fdd543efab2674f5349/a075fece-0afd-5cb7-ba18-37f575007729_ebe04fdd543efab2674f5349.jpeg?AWSAccessKeyId=ASIAJE3OFQLDLDZANIVA&Expires=1514057338&Signature=VGhlIGJ1bGxkb3plciBvdXRzaWRl&response-content-type=image/jpeg&x-amz-security-token=QXQgZWlnaHQgb%2BKAmWNsb2NrIG9uIFRodXJzZGF5IG1vcm5pbmcgQXJ0aHVyIGRpZG7igJl0IGZlZWwgdmVyeSBnb29kLiBIZQp3b2tlIHVwIGJsZWFyaWx5LCBnb3QgdXAsIHdhbmRlcmVkIGJsZWFyaWx5IHJvdW5kIGhpcyByb29tLCBvcGVuZWQgYSB3aW5kb3csCnNhdyBhIGJ1bGxkb3plciwgZm91bmQgaGlzIHNsaXBwZXJzLCBhbmQgc3RvbXBlZCBvZmYgdG8gdGhlIGJhdGhyb29tIHRvIHdhc2guClRvb3RocGFzdGUgb24gdGhlIGJydXNoIOKAkyBzby4gU2NydWIuClNoYXZpbmcgbWlycm9yIOKAkyBwb2ludGluZyBhdCB0aGUgY2VpbGluZy4gSGUgYWRqdXN0ZWQgaXQuIEZvciBhIG1vbWVudAppdCByZWZsZWN0ZWQgYSBzZWNvbmQgYnVsbGRvemVyIHRocm91Z2ggdGhlIGJhdGhyb29tIHdpbmRvdy4gUHJvcGVybHkgYWRqdXN0ZWQsCml0IHJlZmxlY3RlZCBBcnRodXIgRGVudOKAmXMgYnJpc3RsZXMuIEhlIHNoYXZ",
+    "mediaSmall":   "https://skybell-thumbnails-stage.s3.amazonaws.com/ebe04fdd543efab2674f5349/a075fece-0afd-5cb7-ba18-37f575007729_ebe04fdd543efab2674f5349_small.jpeg?AWSAccessKeyId=ASIAJE3OFQLDLDZANIVA&Expires=1514057338&Signature=VGhlIGJ1bGxkb3plciBvdXRzaWRl&response-content-type=image/jpeg&x-amz-security-token=QXQgZWlnaHQgb%2BKAmWNsb2NrIG9uIFRodXJzZGF5IG1vcm5pbmcgQXJ0aHVyIGRpZG7igJl0IGZlZWwgdmVyeSBnb29kLiBIZQp3b2tlIHVwIGJsZWFyaWx5LCBnb3QgdXAsIHdhbmRlcmVkIGJsZWFyaWx5IHJvdW5kIGhpcyByb29tLCBvcGVuZWQgYSB3aW5kb3csCnNhdyBhIGJ1bGxkb3plciwgZm91bmQgaGlzIHNsaXBwZXJzLCBhbmQgc3RvbXBlZCBvZmYgdG8gdGhlIGJhdGhyb29tIHRvIHdhc2guClRvb3RocGFzdGUgb24gdGhlIGJydXNoIOKAkyBzby4gU2NydWIuClNoYXZpbmcgbWlycm9yIOKAkyBwb2ludGluZyBhdCB0aGUgY2VpbGluZy4gSGUgYWRqdXN0ZWQgaXQuIEZvciBhIG1vbWVudAppdCByZWZsZWN0ZWQgYSBzZWNvbmQgYnVsbGRvemVyIHRocm91Z2ggdGhlIGJhdGhyb29tIHdpbmRvdy4gUHJvcGVybHkgYWRqdXN0ZWQsCml0IHJlZmxlY3RlZCBBcnRodXIgRGVudOKAmXMgYnJpc3RsZXMuIEhlIHNoYXZ"
 }]
-
 ```
-The `id` values can be used for the `<App_ID>` (combined with the same `User_ID`) in other requests that identify a specific app. This is different from the `<App_UUID>` which is provided as the `appId` value.
+
+The `event` can be any of:
+* `device:sensor:motion`
+* `device:sensor:button`
+* `application:on-demand`
 
 ### Get Application Subscriptions
 
@@ -279,117 +389,56 @@ Example response body:
 }
 ```
     
-### Get Information About a User
+### Get Applications List
 
 ```HTTP
-GET https://cloud.myskybell.com/api/v3/users/me/
-GET https://cloud.myskybell.com/api/v3/users/<User_ID>
+GET https://cloud.myskybell.com/api/v3/users/<User_ID>/app_installs/
 ```
-Request information about either the logged-in user or a specific user identified by their `User_ID`. The response is the same as for the [Login](#Login) request except that it does not include an `access_token` value.
+Retrieve a list of all apps that have registered with the SkyBell cloud services via the [Register](#Register) request by the user identified by their `User_ID`.
+
+Example response body:
+```JSON
+[{
+    "appId":       "A31E7DF3-E0A1-5422-B7C9-68526B43EDF9",
+    "currentUser": "734645249844ae47b3e020db",
+    "token":       "FC69F14EDDADD554614AADE4AD06B6AB7E0DEE8163C7E14BBDB6D3E74B2B2B62",
+    "protocol":    "apns",
+    "state":       "enabled",
+    "createdAt":   "2017-01-05T13:29:48.847Z",
+    "updatedAt":   "2017-01-05T13:29:48.847Z",
+    "endpointArn": "arn:aws:sns:us-west-2:394986918768:endpoint/APNS/skybell-v3/c2b82795-849e-3dfe-be21-281290257d06",
+    "id":          "6792a8b9a80d64ff86237008"
+},
+{
+    "appId":       "B3A12056-1830-5AAD-BC8D-57790E5A476A",
+    "currentUser": "734645249844ae47b3e020db",
+    "token":       "CEA2ACE503FAA23F8FBC5E15A5A55796D415DA7B4A2F59C11004458F58E51599",
+    "protocol":    "apns",
+    "state":       "enabled",
+    "createdAt":   "2017-02-23T08:43:24.723Z",
+    "updatedAt":   "2017-05-12T13:23:01.920Z",
+    "endpointArn": "arn:aws:sns:us-west-2:394986918768:endpoint/APNS/skybell-v3/1a7864ac-d0a4-3a7a-9ebf-f875a748ccb2",
+    "id":          "895dc5e56c5f3be0780e3e8d"
+}]
+
+```
+The `id` values can be used for the `<App_ID>` (combined with the same `User_ID`) in other requests that identify a specific app. This is different from the `<App_UUID>` which is provided as the `appId` value.
+
+### Get Avatar
+
+```HTTP
+GET https://cloud.myskybell.com/api/v3/subscriptions/<Subscription_ID>/avatar/
+GET https://cloud.myskybell.com/api/v3/devices/<Device_ID>/avatar/
+```
+Obtain the URL for the most recent avatar that a doorbell has provided, identified either by `<Subscription_ID>` or `<Device_ID>`. The avatar is typically updated once an hour.
 
 Example response body:
 ```JSON
 {
-    "firstName":           "Jane",
-    "lastName":            "Doe",
-    "resourceId":          "fc154a179d696d988068409a",
-    "createdAt":           "2017-01-05T13:29:48.847Z",
-    "updatedAt":           "2017-01-05T13:29:48.847Z",
-    "id":                  "734645249844ae47b3e020db",
-    "userLinks": [{
-        "user":            "734645249844ae47b3e020db",
-        "type":            "oauth2",
-        "partnerName":     "nest",
-        "accessToken":     "c.RmFyIG91dCBpbiB0aGUgdW5jaGFydGVkIGJhY2t3YXRlcnMgb2YgdGhlIHVuZmFzaGlvbmFibGUgZW5kIG9mIHRoZSB3ZXN0ZXJuDQpzcGlyYWwgYXJtIG9mIHRoZSBHYWxheHkgbGllcyBh",
-        "ttl":             null,
-        "createdAt":       "2017-02-23T08:43:24.723Z",
-        "updatedAt":       "2017-05-12T13:23:01.920Z",
-        "meta": [{
-            "deviceId":    "ebe04fdd543efab2674f5349",
-            "structureId": "VGhlIG9ubHkgcGVyc29uIGZvciB3aG9tIHRoZSBob3VzZSB3YXMgaW",
-            "deviceType":  "co_smoke_alarm"
-        }],
-        "id":              "e2448c262326ad63cc6bac07"
-    }]
+    "createdAt": "2017-05-12T13:23:01.920Z",
+    "url":       "https://v3-production-devices-avatar.s3-us-west-2.amazonaws.com/ebe04fdd543efab2674f5349/1514057831865-1345.jpg?AWSAccessKeyId=ASIAJE3OFQLDLDZANIVA&Expires=1514057338&Signature=VGhlIGJ1bGxkb3plciBvdXRzaWRl&response-content-type=image/jpeg&x-amz-security-token=QXQgZWlnaHQgb%2BKAmWNsb2NrIG9uIFRodXJzZGF5IG1vcm5pbmcgQXJ0aHVyIGRpZG7igJl0IGZlZWwgdmVyeSBnb29kLiBIZQp3b2tlIHVwIGJsZWFyaWx5LCBnb3QgdXAsIHdhbmRlcmVkIGJsZWFyaWx5IHJvdW5kIGhpcyByb29tLCBvcGVuZWQgYSB3aW5kb3csCnNhdyBhIGJ1bGxkb3plciwgZm91bmQgaGlzIHNsaXBwZXJzLCBhbmQgc3RvbXBlZCBvZmYgdG8gdGhlIGJhdGhyb29tIHRvIHdhc2guClRvb3RocGFzdGUgb24gdGhlIGJydXNoIOKAkyBzby4gU2NydWIuClNoYXZpbmcgbWlycm9yIOKAkyBwb2ludGluZyBhdCB0aGUgY2VpbGluZy4gSGUgYWRqdXN0ZWQgaXQuIEZvciBhIG1vbWVudAppdCByZWZsZWN0ZWQgYSBzZWNvbmQgYnVsbGRvemVyIHRocm91Z2ggdGhlIGJhdGhyb29tIHdpbmRvdy4gUHJvcGVybHkgYWRqdXN0ZWQsCml0IHJlZmxlY3RlZCBBcnRodXIgRGVudOKAmXMgYnJpc3RsZXMuIEhlIHNoYXZ"
 }
 ```
-
-### Get List of Subscriptions
-
-```HTTP
-GET https://cloud.myskybell.com/api/v3/subscriptions?include=owner
-```
-Obtain a list of subscriptions (combination of `<User_ID>` and `<Device_ID>`) from which an app may register to receive mobile push notifications.
-
-Example response body:
-```JSON
-[{
-    "user":           "734645249844ae47b3e020db",
-    "owner": {
-        "_id":        "734645249844ae47b3e020db",
-        "firstName":  "Jane",
-        "lastName":   "Doe",
-        "resourceId": "fc154a179d696d988068409a",
-        "createdAt":  "2017-01-05T13:29:48.847Z",
-        "updatedAt":  "2017-01-05T13:29:48.847Z"
-    },
-    "device": {
-        "uuid":       "448046263",
-        "resourceId": "785cc085bbe8627a59dfd304",
-        "name":       "Doorbell",
-        "type":       "skybell hd",
-        "status":     "up",
-        "createdAt":  "2017-02-23T08:43:24.723Z",
-        "updatedAt":  "2017-05-12T13:23:01.920Z",
-        "id":         "ebe04fdd543efab2674f5349"
-    },
-    "acl":            "owner",
-    "id":             "7686c1d0e6d4757bc52bcf20"
-}]
-```
-The top-level `id` value (`7686c1d0e6d4757bc52bcf20` in this example) can be used for the `<Subscription_ID>` in other requests.
-
-### Get List of Devices
-
-```HTTP
-GET https://cloud.myskybell.com/api/v3/devices/
-```
-Obtain a list of all devices associated with the account.
-
-Example response body:
-```JSON
-[{
-    "user":              "734645249844ae47b3e020db",
-    "uuid":              "448046263",
-    "resourceId":        "785cc085bbe8627a59dfd304",
-    "deviceInviteToken": "5d1218f62374f93c7969491c3f99dda4c5492f8b6e75a57d52fe4549585a310b",
-    "location": {
-        "lat":           "37.331686",
-        "lng":           "-122.030656"
-    },
-    "name":              "Doorbell",
-    "type":              "skybell hd",
-    "status":            "up",
-    "createdAt":         "2017-02-23T08:43:24.723Z",
-    "updatedAt":         "2017-05-12T13:23:01.920Z",
-    "timeZone": {
-        "dstOffset":     3600,
-        "rawOffset":     36000,
-        "status":        "OK",
-        "timeZoneId":    "Australia/Sydney",
-        "timeZoneName":  "Australian Eastern Daylight Time"
-    },
-    "avatar": {
-        "bucket":        "v3-production-devices-avatar",
-        "key":           "ebe04fdd543efab2674f5349/1514057831865-1345.jpg",
-        "createdAt":     "2017-05-12T13:23:01.920Z",
-        "url":           "https://v3-production-devices-avatar.s3-us-west-2.amazonaws.com/ebe04fdd543efab2674f5349/1514057831865-1345.jpg?AWSAccessKeyId=ASIAJE3OFQLDLDZANIVA&Expires=1514057338&Signature=VGhlIGJ1bGxkb3plciBvdXRzaWRl&response-content-type=image/jpeg&x-amz-security-token=QXQgZWlnaHQgb%2BKAmWNsb2NrIG9uIFRodXJzZGF5IG1vcm5pbmcgQXJ0aHVyIGRpZG7igJl0IGZlZWwgdmVyeSBnb29kLiBIZQp3b2tlIHVwIGJsZWFyaWx5LCBnb3QgdXAsIHdhbmRlcmVkIGJsZWFyaWx5IHJvdW5kIGhpcyByb29tLCBvcGVuZWQgYSB3aW5kb3csCnNhdyBhIGJ1bGxkb3plciwgZm91bmQgaGlzIHNsaXBwZXJzLCBhbmQgc3RvbXBlZCBvZmYgdG8gdGhlIGJhdGhyb29tIHRvIHdhc2guClRvb3RocGFzdGUgb24gdGhlIGJydXNoIOKAkyBzby4gU2NydWIuClNoYXZpbmcgbWlycm9yIOKAkyBwb2ludGluZyBhdCB0aGUgY2VpbGluZy4gSGUgYWRqdXN0ZWQgaXQuIEZvciBhIG1vbWVudAppdCByZWZsZWN0ZWQgYSBzZWNvbmQgYnVsbGRvemVyIHRocm91Z2ggdGhlIGJhdGhyb29tIHdpbmRvdy4gUHJvcGVybHkgYWRqdXN0ZWQsCml0IHJlZmxlY3RlZCBBcnRodXIgRGVudOKAmXMgYnJpc3RsZXMuIEhlIHNoYXZ"
-    },
-    "id":                "ebe04fdd543efab2674f5349",
-    "acl":               "owner"
-}]
-```
-The `id` value can be used for the `<Device_ID>` in other requests that identify a specific doorbell.
 
 ### Get Device Information
 
@@ -463,160 +512,131 @@ Example response body:
 
 Refer to the description of [Change Device Settings](#Change_Device_Settings) for an explanation of the returned values.
 
-### Change Device Settings
+### Get Devices List
 
 ```HTTP
-PATCH https://cloud.myskybell.com/api/v3/subscriptions/<Subscription_ID>/settings/
-PATCH https://cloud.myskybell.com/api/v3/devices/<Device_ID>/settings/
+GET https://cloud.myskybell.com/api/v3/devices/
 ```
-Modify any combination of a doorbell's settings, identified either by `<Subscription_ID>` or `<Device_ID>`.
-
-The following settings correspond to configuration items within the SkyBell HD app:
-
-Name                 | Configures       | Value
--------------------- | ---------------- | -----
-`green_r`            | LED              | `0` - `255`
-`green_g`            | LED              | `0` - `255`
-`green_b`            | LED              | `0` - `255`
-`led_intensity`      | LED              | `0` (off), `25` (low), `62` (medium), or `100` (high)
-`do_not_disturb`     | Indoor Chime     | `true` (indoor chime disabled) or `false`
-`digital_doorbell`   | Indoor Chime     | `true` or `false`
-`chime_level`        | Outdoor Chime    | `0` (outdoor chime off),  `1` (low),  `2` (medium), or `3` (high)
-`motion_policy`      | Motion Detection | `disabled` or `call`
-`motion_threshold`   | Motion Detection | `100` (low), `50` (medium), or `32` (high)
-`video_profile`      | Image Quality    | `0` (1080p), `1` (720p), `2` (720p), or `3` (480p)
-
-These additional settings are not normally user-accessible *(and hence should probably not be modified)*:
-
-Name                 | Value
--------------------- | -----
-`low_front_led_dac`  | integer
-`med_front_led_dac`  | integer
-`high_front_led_dac` | integer
-`low_lux_threshold`  | integer
-`med_lux_threshold`  | integer
-`high_lux_threshold` | integer
-`do_not_ring`        | `true` or `false`
-`ring_tone`          | integer
-`mic_volume`         | integer
-`speaker_volume`     | integer
-
-Example request body (to set the LED to maximum brightness cold white):
-```
-{
-    "green_r":       "255",
-    "green_g":       "247",
-    "green_b":       "235",
-    "led_intensity": "100"
-}
-```
-    
-### Get Avatar URL
-
-```HTTP
-GET https://cloud.myskybell.com/api/v3/subscriptions/<Subscription_ID>/avatar/
-GET https://cloud.myskybell.com/api/v3/devices/<Device_ID>/avatar/
-```
-Obtain the URL for the most recent avatar that a doorbell has provided, identified either by `<Subscription_ID>` or `<Device_ID>`. The avatar is typically updated once an hour.
-
-Example response body:
-```JSON
-{
-    "createdAt": "2017-05-12T13:23:01.920Z",
-    "url":       "https://v3-production-devices-avatar.s3-us-west-2.amazonaws.com/ebe04fdd543efab2674f5349/1514057831865-1345.jpg?AWSAccessKeyId=ASIAJE3OFQLDLDZANIVA&Expires=1514057338&Signature=VGhlIGJ1bGxkb3plciBvdXRzaWRl&response-content-type=image/jpeg&x-amz-security-token=QXQgZWlnaHQgb%2BKAmWNsb2NrIG9uIFRodXJzZGF5IG1vcm5pbmcgQXJ0aHVyIGRpZG7igJl0IGZlZWwgdmVyeSBnb29kLiBIZQp3b2tlIHVwIGJsZWFyaWx5LCBnb3QgdXAsIHdhbmRlcmVkIGJsZWFyaWx5IHJvdW5kIGhpcyByb29tLCBvcGVuZWQgYSB3aW5kb3csCnNhdyBhIGJ1bGxkb3plciwgZm91bmQgaGlzIHNsaXBwZXJzLCBhbmQgc3RvbXBlZCBvZmYgdG8gdGhlIGJhdGhyb29tIHRvIHdhc2guClRvb3RocGFzdGUgb24gdGhlIGJydXNoIOKAkyBzby4gU2NydWIuClNoYXZpbmcgbWlycm9yIOKAkyBwb2ludGluZyBhdCB0aGUgY2VpbGluZy4gSGUgYWRqdXN0ZWQgaXQuIEZvciBhIG1vbWVudAppdCByZWZsZWN0ZWQgYSBzZWNvbmQgYnVsbGRvemVyIHRocm91Z2ggdGhlIGJhdGhyb29tIHdpbmRvdy4gUHJvcGVybHkgYWRqdXN0ZWQsCml0IHJlZmxlY3RlZCBBcnRodXIgRGVudOKAmXMgYnJpc3RsZXMuIEhlIHNoYXZ"
-}
-```
-
-### Get Activity List
-
-```HTTP
-GET https://cloud.myskybell.com/api/v3/subscriptions/<Subscription_ID>/activities/
-GET https://cloud.myskybell.com/api/v3/devices/<Device_ID>/activities/
-```
-
-Poll the list of videos that have been recorded by a doorbell, identified either by `<Subscription_ID>` or `<Device_ID>`. This is updated after the doorbell has finished its recording and pushed the video to the cloud services.
+Obtain a list of all devices associated with the account.
 
 Example response body:
 ```JSON
 [{
-    "_id":          "936017acd9d0af411ce7a93b",
-    "updatedAt":    "2017-05-12T13:23:01.920Z",
-    "createdAt":    "2017-05-12T13:23:01.920Z",
-    "device":       "ebe04fdd543efab2674f5349",
-    "callId":       "a075fece-0afd-5cb7-ba18-37f575007729",
-    "event":        "device:sensor:button",
-    "state":        "ready",
-    "ttlStartDate": "2017-05-12T13:23:01.920Z",
-    "videoState":   "download:ready",
-    "id":           "936017acd9d0af411ce7a93b",
-    "media":        "https://skybell-thumbnails-stage.s3.amazonaws.com/ebe04fdd543efab2674f5349/a075fece-0afd-5cb7-ba18-37f575007729_ebe04fdd543efab2674f5349.jpeg?AWSAccessKeyId=ASIAJE3OFQLDLDZANIVA&Expires=1514057338&Signature=VGhlIGJ1bGxkb3plciBvdXRzaWRl&response-content-type=image/jpeg&x-amz-security-token=QXQgZWlnaHQgb%2BKAmWNsb2NrIG9uIFRodXJzZGF5IG1vcm5pbmcgQXJ0aHVyIGRpZG7igJl0IGZlZWwgdmVyeSBnb29kLiBIZQp3b2tlIHVwIGJsZWFyaWx5LCBnb3QgdXAsIHdhbmRlcmVkIGJsZWFyaWx5IHJvdW5kIGhpcyByb29tLCBvcGVuZWQgYSB3aW5kb3csCnNhdyBhIGJ1bGxkb3plciwgZm91bmQgaGlzIHNsaXBwZXJzLCBhbmQgc3RvbXBlZCBvZmYgdG8gdGhlIGJhdGhyb29tIHRvIHdhc2guClRvb3RocGFzdGUgb24gdGhlIGJydXNoIOKAkyBzby4gU2NydWIuClNoYXZpbmcgbWlycm9yIOKAkyBwb2ludGluZyBhdCB0aGUgY2VpbGluZy4gSGUgYWRqdXN0ZWQgaXQuIEZvciBhIG1vbWVudAppdCByZWZsZWN0ZWQgYSBzZWNvbmQgYnVsbGRvemVyIHRocm91Z2ggdGhlIGJhdGhyb29tIHdpbmRvdy4gUHJvcGVybHkgYWRqdXN0ZWQsCml0IHJlZmxlY3RlZCBBcnRodXIgRGVudOKAmXMgYnJpc3RsZXMuIEhlIHNoYXZ",
-    "mediaSmall":   "https://skybell-thumbnails-stage.s3.amazonaws.com/ebe04fdd543efab2674f5349/a075fece-0afd-5cb7-ba18-37f575007729_ebe04fdd543efab2674f5349_small.jpeg?AWSAccessKeyId=ASIAJE3OFQLDLDZANIVA&Expires=1514057338&Signature=VGhlIGJ1bGxkb3plciBvdXRzaWRl&response-content-type=image/jpeg&x-amz-security-token=QXQgZWlnaHQgb%2BKAmWNsb2NrIG9uIFRodXJzZGF5IG1vcm5pbmcgQXJ0aHVyIGRpZG7igJl0IGZlZWwgdmVyeSBnb29kLiBIZQp3b2tlIHVwIGJsZWFyaWx5LCBnb3QgdXAsIHdhbmRlcmVkIGJsZWFyaWx5IHJvdW5kIGhpcyByb29tLCBvcGVuZWQgYSB3aW5kb3csCnNhdyBhIGJ1bGxkb3plciwgZm91bmQgaGlzIHNsaXBwZXJzLCBhbmQgc3RvbXBlZCBvZmYgdG8gdGhlIGJhdGhyb29tIHRvIHdhc2guClRvb3RocGFzdGUgb24gdGhlIGJydXNoIOKAkyBzby4gU2NydWIuClNoYXZpbmcgbWlycm9yIOKAkyBwb2ludGluZyBhdCB0aGUgY2VpbGluZy4gSGUgYWRqdXN0ZWQgaXQuIEZvciBhIG1vbWVudAppdCByZWZsZWN0ZWQgYSBzZWNvbmQgYnVsbGRvemVyIHRocm91Z2ggdGhlIGJhdGhyb29tIHdpbmRvdy4gUHJvcGVybHkgYWRqdXN0ZWQsCml0IHJlZmxlY3RlZCBBcnRodXIgRGVudOKAmXMgYnJpc3RsZXMuIEhlIHNoYXZ"
+    "user":              "734645249844ae47b3e020db",
+    "uuid":              "448046263",
+    "resourceId":        "785cc085bbe8627a59dfd304",
+    "deviceInviteToken": "5d1218f62374f93c7969491c3f99dda4c5492f8b6e75a57d52fe4549585a310b",
+    "location": {
+        "lat":           "37.331686",
+        "lng":           "-122.030656"
+    },
+    "name":              "Doorbell",
+    "type":              "skybell hd",
+    "status":            "up",
+    "createdAt":         "2017-02-23T08:43:24.723Z",
+    "updatedAt":         "2017-05-12T13:23:01.920Z",
+    "timeZone": {
+        "dstOffset":     3600,
+        "rawOffset":     36000,
+        "status":        "OK",
+        "timeZoneId":    "Australia/Sydney",
+        "timeZoneName":  "Australian Eastern Daylight Time"
+    },
+    "avatar": {
+        "bucket":        "v3-production-devices-avatar",
+        "key":           "ebe04fdd543efab2674f5349/1514057831865-1345.jpg",
+        "createdAt":     "2017-05-12T13:23:01.920Z",
+        "url":           "https://v3-production-devices-avatar.s3-us-west-2.amazonaws.com/ebe04fdd543efab2674f5349/1514057831865-1345.jpg?AWSAccessKeyId=ASIAJE3OFQLDLDZANIVA&Expires=1514057338&Signature=VGhlIGJ1bGxkb3plciBvdXRzaWRl&response-content-type=image/jpeg&x-amz-security-token=QXQgZWlnaHQgb%2BKAmWNsb2NrIG9uIFRodXJzZGF5IG1vcm5pbmcgQXJ0aHVyIGRpZG7igJl0IGZlZWwgdmVyeSBnb29kLiBIZQp3b2tlIHVwIGJsZWFyaWx5LCBnb3QgdXAsIHdhbmRlcmVkIGJsZWFyaWx5IHJvdW5kIGhpcyByb29tLCBvcGVuZWQgYSB3aW5kb3csCnNhdyBhIGJ1bGxkb3plciwgZm91bmQgaGlzIHNsaXBwZXJzLCBhbmQgc3RvbXBlZCBvZmYgdG8gdGhlIGJhdGhyb29tIHRvIHdhc2guClRvb3RocGFzdGUgb24gdGhlIGJydXNoIOKAkyBzby4gU2NydWIuClNoYXZpbmcgbWlycm9yIOKAkyBwb2ludGluZyBhdCB0aGUgY2VpbGluZy4gSGUgYWRqdXN0ZWQgaXQuIEZvciBhIG1vbWVudAppdCByZWZsZWN0ZWQgYSBzZWNvbmQgYnVsbGRvemVyIHRocm91Z2ggdGhlIGJhdGhyb29tIHdpbmRvdy4gUHJvcGVybHkgYWRqdXN0ZWQsCml0IHJlZmxlY3RlZCBBcnRodXIgRGVudOKAmXMgYnJpc3RsZXMuIEhlIHNoYXZ"
+    },
+    "id":                "ebe04fdd543efab2674f5349",
+    "acl":               "owner"
 }]
 ```
+The `id` value can be used for the `<Device_ID>` in other requests that identify a specific doorbell.
 
-The `event` can be any of:
-* `device:sensor:motion`
-* `device:sensor:button`
-* `application:on-demand`
-
-### Start Call
+### Get Subscriptions List
 
 ```HTTP
-POST https://cloud.myskybell.com/api/v3/devices/<Device_ID>/calls/
+GET https://cloud.myskybell.com/api/v3/subscriptions?include=owner
 ```
-Start a *Watch Live* call to the doorbell identified by `<Device_ID>`. This returns the SRTP settings and initiates the camera (`incomingVideo`) and microphone (`incomingAudio`) streams from the doorbell.
+Obtain a list of subscriptions (combination of `<User_ID>` and `<Device_ID>`) from which an app may register to receive mobile push notifications.
 
-Only a single call to each doorbell is supported per `<Client_UUID>` (see [Request Headers](Request-Headers)).
+Example response body:
+```JSON
+[{
+    "user":           "734645249844ae47b3e020db",
+    "owner": {
+        "_id":        "734645249844ae47b3e020db",
+        "firstName":  "Jane",
+        "lastName":   "Doe",
+        "resourceId": "fc154a179d696d988068409a",
+        "createdAt":  "2017-01-05T13:29:48.847Z",
+        "updatedAt":  "2017-01-05T13:29:48.847Z"
+    },
+    "device": {
+        "uuid":       "448046263",
+        "resourceId": "785cc085bbe8627a59dfd304",
+        "name":       "Doorbell",
+        "type":       "skybell hd",
+        "status":     "up",
+        "createdAt":  "2017-02-23T08:43:24.723Z",
+        "updatedAt":  "2017-05-12T13:23:01.920Z",
+        "id":         "ebe04fdd543efab2674f5349"
+    },
+    "acl":            "owner",
+    "id":             "7686c1d0e6d4757bc52bcf20"
+}]
+```
+The top-level `id` value (`7686c1d0e6d4757bc52bcf20` in this example) can be used for the `<Subscription_ID>` in other requests.
 
-This method is **not** used to retrieve recorded videos; they are not streamed over SRTP.
+### Get User Information
+
+```HTTP
+GET https://cloud.myskybell.com/api/v3/users/me/
+GET https://cloud.myskybell.com/api/v3/users/<User_ID>
+```
+Request information about either the logged-in user or a specific user identified by their `User_ID`. The response is the same as for the [Login](#Login) request except that it does not include an `access_token` value.
 
 Example response body:
 ```JSON
 {
-    "deviceId":        "ebe04fdd543efab2674f5349",
-    "incomingAudio": {
-        "server":      "52.11.170.183",
-        "encoding":    "S16LE",
-        "protocol":    "SRTP",
-        "sampleRate":  8000,
-        "channels":    1,
-        "payloadType": 97,
-        "key":         "MTIzNDU2Nzg5MDEyMzQ1NjEyMzQ1Njc4OTAxMjM0",
-        "ssrc":        3619938510,
-        "port":        23742
-    },
-    "audio": {
-        "server":      "52.11.170.183",
-        "port":        23742,
-        "encoding":    "S16LE",
-        "protocol":    "SRTP",
-        "sampleRate":  8000,
-        "channels":    "1",
-        "payloadType": 97,
-        "key":         "MTIzNDU2Nzg5MDEyMzQ1NjEyMzQ1Njc4OTAxMjM0",
-        "ssrc":        692684419
-    },
-    "incomingVideo": {
-        "server":      "52.11.170.183",
-        "encoding":    "H264",
-        "protocol":    "SRTP",
-        "sampleRate":  90000,
-        "payloadType": 96,
-        "key":         "MTIzNDU2Nzg5MDEyMzQ1NjEyMzQ1Njc4OTAxMjM0",
-        "ssrc":        606897290,
-        "port":        23740
-    }
+    "firstName":           "Jane",
+    "lastName":            "Doe",
+    "resourceId":          "fc154a179d696d988068409a",
+    "createdAt":           "2017-01-05T13:29:48.847Z",
+    "updatedAt":           "2017-01-05T13:29:48.847Z",
+    "id":                  "734645249844ae47b3e020db",
+    "userLinks": [{
+        "user":            "734645249844ae47b3e020db",
+        "type":            "oauth2",
+        "partnerName":     "nest",
+        "accessToken":     "c.RmFyIG91dCBpbiB0aGUgdW5jaGFydGVkIGJhY2t3YXRlcnMgb2YgdGhlIHVuZmFzaGlvbmFibGUgZW5kIG9mIHRoZSB3ZXN0ZXJuDQpzcGlyYWwgYXJtIG9mIHRoZSBHYWxheHkgbGllcyBh",
+        "ttl":             null,
+        "createdAt":       "2017-02-23T08:43:24.723Z",
+        "updatedAt":       "2017-05-12T13:23:01.920Z",
+        "meta": [{
+            "deviceId":    "ebe04fdd543efab2674f5349",
+            "structureId": "VGhlIG9ubHkgcGVyc29uIGZvciB3aG9tIHRoZSBob3VzZSB3YXMgaW",
+            "deviceType":  "co_smoke_alarm"
+        }],
+        "id":              "e2448c262326ad63cc6bac07"
+    }]
 }
 ```
-The streams use the SRTP default AES Counter Mode cipher (`AES_CM_128_HMAC_SHA1_80`). The `key` fields are the Base64-encoded representation of the 16-byte *key* concatenated with the 14-byte *salt*.
 
-The `ssrc` values are the Synchronisation Source identifier for the SRTP streams.
-
-Use [Stop Call](#Stop-Call) to terminate the SRTP streams.
-
-### Stop Call
+### Register Application
 
 ```HTTP
-DELETE https://cloud.myskybell.com/api/v3/devices/<Device_ID>/calls/
+POST https://cloud.myskybell.com/api/v3/register/
 ```
-Terminate the SRTP streams initiated using [Start Call](Start-Call) as by the combination of `<Device_ID>` and `<Client_UUID>`.
+Register an application to receive mobile push notifications from [Amazon SNS Mobile Push Notifications](http://docs.aws.amazon.com/sns/latest/dg/SNSMobilePush.html). Use the `<App_UUID>` (see [Request Headers](Request-Headers)) for `appId`. Set `token` to the *device token* for APNs (Apple Push Notification service) or the *registration ID* for GCM (Google Cloud Messaging for Android).
+
+Example request body:
+```JSON
+{
+    "appId":    "A31E7DF3-E0A1-5422-B7C9-68526B43EDF9",
+    "protocol": "apns",
+    "token":    "FC69F14EDDADD554614AADE4AD06B6AB7E0DEE8163C7E14BBDB6D3E74B2B2B62"
+}
+```
+
