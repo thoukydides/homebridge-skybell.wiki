@@ -216,7 +216,7 @@ The streams use the SRTP default AES Counter Mode cipher (`AES_CM_128_HMAC_SHA1_
 
 The `ssrc` values are the Synchronisation Source identifier for the SRTP streams.
 
-Use [Stop Call](#Stop-Call) to terminate the SRTP streams.
+Use the [Call Stop](#Call-Stop) request to terminate the SRTP streams.
 
 ### Call Stop
 
