@@ -2,6 +2,8 @@
 
 :warning: *The following description is based on Wil Schrader's [skybellpy](https://github.com/MisterWil/skybellpy) plus some additional experimentation. There may be significant errors and omissions.*
 
+The SkyBell HD app uses HTTPS requests to communicate with the cloud services, including retrieval of recorded videos. The video and audio streams for *Watch Live* calls are carried over SRTP.
+
 Note:
 * Responses shown below have been reformatted to be more readable. The actual responses from the SkyBell cloud services do not have whitespace (unless part of values).
 * All identifiers and keys have been consistently replaced by random values of the same format.
