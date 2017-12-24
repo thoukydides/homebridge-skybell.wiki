@@ -141,7 +141,7 @@ Example response body:
 }
 ```
 
-The returned `access_token` should be included in the `Authorization:` header of all other requests, prefixed by "`Bearer `" (see [Request Headers](Request-Headers)).
+The returned `access_token` should be included in the `Authorization:` header of all other requests, prefixed by "`Bearer `" (see [Request Headers](#request-headers)).
 
 The top-level `id` value (`734645249844ae47b3e020db` in this example) can be used for the `<User_ID>` in other requests that need to identify a specific user.
 
@@ -150,7 +150,7 @@ The top-level `id` value (`734645249844ae47b3e020db` in this example) can be use
 ```HTTP
 POST https://cloud.myskybell.com/api/v3/logout
 ```
-Logout from the SkyBell cloud. The `<App_UUID>` (see [Request Headers](Request-Headers)) needs to be provided.
+Logout from the SkyBell cloud. The `<App_UUID>` (see [Request Headers](#request-headers)) needs to be provided.
 
 Example request body:
 ```JSON
@@ -171,7 +171,7 @@ POST https://cloud.myskybell.com/api/v3/devices/<Device_ID>/calls/
 ```
 Start a *Watch Live* call to the doorbell identified by `<Device_ID>`. This returns the SRTP settings and initiates the camera (`incomingVideo`) and microphone (`incomingAudio`) streams from the doorbell.
 
-Only a single call to each doorbell is supported per `<Client_UUID>` (see [Request Headers](Request-Headers)).
+Only a single call to each doorbell is supported per `<Client_UUID>` (see [Request Headers](#request-headers)).
 
 This request is **not** used to retrieve recorded videos; they are not streamed over SRTP.
 
@@ -224,7 +224,7 @@ Use the [Call Stop](#call-stop) request to terminate the SRTP streams.
 ```HTTP
 DELETE https://cloud.myskybell.com/api/v3/devices/<Device_ID>/calls/
 ```
-Terminate the SRTP streams initiated using the [Call Start](Call-Start) request for the combination of `<Device_ID>` and `<Client_UUID>`.
+Terminate the SRTP streams initiated using the [Call Start](#call-start) request for the combination of `<Device_ID>` and `<Client_UUID>`.
 
 Neither the request nor the response has a body.
 
@@ -699,7 +699,7 @@ Example response body:
 ```HTTP
 POST https://cloud.myskybell.com/api/v3/register/
 ```
-Register an application to receive mobile push notifications from [Amazon SNS Mobile Push Notifications](http://docs.aws.amazon.com/sns/latest/dg/SNSMobilePush.html). Use the `<App_UUID>` (see [Request Headers](Request-Headers)) for `appId`. Set `token` to the *device token* for APNs (Apple Push Notification service) or the *registration ID* for GCM (Google Cloud Messaging for Android).
+Register an application to receive mobile push notifications from [Amazon SNS Mobile Push Notifications](http://docs.aws.amazon.com/sns/latest/dg/SNSMobilePush.html). Use the `<App_UUID>` (see [Request Headers](#request-headers)) for `appId`. Set `token` to the *device token* for APNs (Apple Push Notification service) or the *registration ID* for GCM (Google Cloud Messaging for Android).
 
 Example request body:
 ```JSON
