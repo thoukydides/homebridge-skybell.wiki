@@ -90,12 +90,13 @@ If the app initiates a call while the doorbell is recording video for a button p
           │                                                         │
           │                                               <Answer Button/Motion>
           │                                                         │
-          │                                                913 bytes│ 
+          │                                               ~900 bytes│ 
           │◄────────────────────────────────────────────────────────┤ 
           │49 bytes                                                 │
           ├────────────────────────────────────────────────────────►│
           │                                                         │
 ```
+The precise length of the packet from the cloud services varies (lengths of 897 and 913 bytes have been seen).
 
 ## Watch Live
 
@@ -107,7 +108,7 @@ If *Watch Live* is requested from the app then the cloud services sends a call r
           │                                                         │
           │                                                    <Watch Live>
           │                                                         │
-          │                                                913 bytes│ 
+          │                                               ~900 bytes│ 
           │◄────────────────────────────────────────────────────────┤ 
           │49 bytes                                                 │
           ├────────────────────────────────────────────────────────►│
@@ -118,7 +119,7 @@ If *Watch Live* is requested from the app then the cloud services sends a call r
           │◄────────────────────────────────────────────────────────┤ 
           │                                                         │
 ```
-The ordering of the message exchanges, i.e. whether the 465-byte notification from the doorbell is preceded by a 913-byte call request, can be used to distinguish between button/motion events and *Watch Live*.
+The ordering of the message exchanges, i.e. whether the 465-byte notification from the doorbell is preceded by a ~900-byte call request, can be used to distinguish between button/motion events and *Watch Live*.
 
 ## Call Termination
 
