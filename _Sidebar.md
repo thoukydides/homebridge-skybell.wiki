@@ -1,4 +1,4 @@
-* [Project Home](https://github.com/thoukydides/homebridge-skybell)
+* [Project Home](..)
 * [[config.json]]
 * Quicker Events
   * [[Webhooks]]
