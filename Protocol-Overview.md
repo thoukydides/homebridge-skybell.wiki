@@ -1,4 +1,3 @@
-Welcome to the homebridge-skybell wiki!
 # SkyBell HD Doorbell Protocol Overview
 
 :warning: *The following description is based on sniffing the (encrypted) packets sent and received by a SkyBell HD doorbell and its companion iPhone app. There may be significant errors and omissions.*
