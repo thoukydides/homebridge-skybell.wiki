@@ -1,7 +1,8 @@
 * [Project Home](https://github.com/thoukydides/homebridge-skybell)
 * [[config.json]]
-* [[Webhooks]]
-  * [[Quicker Events|Low Latency Events]]
+* Quicker Events
+  * [[Webhooks]]
+  * [[Doorbell Packet Sniffer|Low Latency Events]]
 * SkyBell HD Protocol
   * [[Overview|Protocol Overview]]
   * [[App ↔ Cloud (HTTPS)|Protocol HTTPS]]
