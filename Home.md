@@ -5,7 +5,7 @@ SkyBell HD Wi-Fi video doorbell plugin for [Homebridge](https://github.com/nfari
 ## Plugin Installation
 
 * [README](../blob/master/README.md)
-* [[Homebridge config.json|config.json]]
+* [Homebridge `config.json`](config.json)
 * Quicker Button Press and Motion Events
   * [[Webhooks]]
   * [[Doorbell Packet Sniffer|Low Latency Events]]
