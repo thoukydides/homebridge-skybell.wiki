@@ -63,3 +63,9 @@ Again, the host name, port number and secret should be replaced by appropriate v
 If the webhooks server is behind NAT (network address translation) then a suitable port forwarding rule may need to be configured on the router. It may also be necessary to use a dynamic DNS host such as [Duck DNS](http://www.duckdns.org/) to obtain a static hostname.
 
 Separate applets will need to be created for each doorbell. For motion detection events the *Your SkyBell HD detected motion* trigger should be used instead.
+
+## Quicker Button Press and Motion Events
+
+A better approach is to snoop on the [[CoAP packets sent and received by the doorbell|Protocol CoAP]]. This allows the HomeKit triggers to achieve similar latency to that of the SkyBell HD mobile push notifications.
+
+An [[example doorbell packet sniffer|Doorbell Packet Sniffer]] is provided. It requires the ability to run `tcpdump` on the gateway through which the doorbell's traffic is routed to the internet.
