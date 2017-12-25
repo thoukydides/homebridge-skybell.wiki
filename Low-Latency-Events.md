@@ -24,9 +24,12 @@ File | Location
 
 ### Configure `/etc/systemd/system/skybell-sniff.service`
 
-If the Perl script has been saved to an alternative location then update the path in the `ExecStart` line to match.
+The following configuration options may need to be tweaked:
 
-Optionally change the `User` to a suitable non-privileged account. This is recommended but not essential.
+Option      | Description
+----------- | -----------
+`ExecStart` | If the Perl script has been saved to an alternative location then update the path to match.
+`User`      | Optionally change this to a suitable non-privileged account. This is recommended but not essential.
 
 ### Configure `/etc/default/skybell-sniff`
 
@@ -34,12 +37,14 @@ Modify the following environment variables as appropriate:
 
 Variable                    | Examples                    | Description
 --------------------------- | --------------------------- | ----------
-`SKYBELL_HOST`              | `skybell` or `192.168.0.42` | The hostname or IP address of the doorbell
-`SKYBELL_NAME`              | `'Doorbell'`                | The name of the doorbell within the SkyBell HD app
-`HOMEBRIDGE_SKYBELL_PORT`   | `47569`                     | The port on which the webhooks server is listening (`port` in `config.json`)
+`SKYBELL_HOST`              | `skybell` or `192.168.0.42` | The hostname or IP address of the doorbell.
+`SKYBELL_NAME`              | `'Doorbell'`                | The name of the doorbell within the SkyBell HD app.
+`HOMEBRIDGE_SKYBELL_PORT`   | `47569`                     | The port on which the webhooks server is listening (`port` in `config.json`).
 `HOMEBRIDGE_SKYBELL_SECRET` | `'My webhooks secret'`      | The webhooks authentication string (`secret` in `config.json`).
-`SKYBELL_CMD_TCPDUMP`       |                             | The command used to run `tcpdump` on the router. The `ssh` parameters (e.g. username and hostname) should be updated as appropriate. It should not be necessary to change the `tcpdump` command itself.
-`SKYBELL_CMD_MOTION`        |                             | The command executed when a button press or motion is detected. It should not be necessary to modify this.
+`ROUTER_HOST`               | `192.168.0.1`               | The hostname or IP address of the gateway/router.
+`ROUTER_USER`               | `root`                      | The `ssh` username for connecting to the gateway/router to run `tcpdump`.
+
+`SKYBELL_CMD_TCPDUMP` and `SKYBELL_CMD_MOTION` may also be modified to execute different commands to launch `tcpdump` on the router and when a button press or motion is detected.
 
 ## Starting and Stopping
 
