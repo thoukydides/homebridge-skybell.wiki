@@ -103,6 +103,8 @@ If *Watch Live* is requested from the app then:
 
 A similar sequence occurs if a call is initiated following a button press, except that the doorbell continues its existing video recording.
 
+### SRTP Streams
+
 Six SRTP streams are used:
 
 SkyBell    | Payload type | Codec                       | Cloud port | Stream direction | Cloud port | Stream direction    |
