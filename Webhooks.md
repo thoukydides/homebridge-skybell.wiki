@@ -1,21 +1,29 @@
-# Webhooks
+# Webhooks to Trigger Button Press and Doorbell Events
 
 This plugin supports webhooks that can be used to supplement polling of the SkyBell cloud to detect button press and motion events. Use of the webhooks is entirely optional.
 
-Webhooks are enabled by adding a `port` value in the `config.json` file to specify the port number on which the web server should listen for requests. An optional `secret` phrase may also be specified to authenticate webhook requests.
+Webhooks are enabled by adding a `port` value in the [`config.json`](config.json) file to specify the port number on which the web server should listen for requests. An optional `secret` phrase may also be specified to authenticate webhook requests.
 
-Two URLs are supported corresponding to button press and motion events:
-* `/homebridge-skybell/trigger/button`
-* `/homebridge-skybell/trigger/motion`
+To trigger an event issue a `PUT` request to one of these URLs:
 
-To trigger an event issue a `PUT` request to one of these URLs with the following data:
+URL                                  | Description
+------------------------------------ | -----------
+`/homebridge-skybell/trigger/button` | Trigger a *Single Press* event on the *Programmable Switch Event* characteristic of the *Doorbell* service.
+`/homebridge-skybell/trigger/motion` | Trigger the *Motion Detected* characteristic of the *Motion Sensor* service.
+
+with the following data in the body:
 ```JSON
 {
     "name":         "Front Door",
     "secret":       "My webhooks secret"
 }
 ```
-The `name` should be the name of the doorbell as configured in the SkyBell HD app, and the `secret` should match the value in the `config.json` file.
+The request's parameters are:
+
+Parameter | Description
+--------- | -----
+`name`    | The name of the doorbell as configured in the SkyBell HD app.
+`secret`  | The same as the `secret` value specified in the `config.json` file.
 
 ## Command Line Trigger
 
@@ -24,17 +32,17 @@ For example, to trigger a button press on the same machine that is running the H
 curl -d '{"name":"Front Door","secret":"My webhooks secret"}' http://localhost:47569/homebridge-skybell/trigger/button
 ```
 
-Obviously the name, port number, and secret should be replaced by appropriate values.
+Obviously the name, secret phrase, and port number should be replaced by appropriate values.
 
 ## Duplicate Event Suppression
 
-Enabling webhooks does not prevent this plugin from polling the SkyBell cloud API. Events can be triggered from either source.
+This plugin continues to poll the SkyBell cloud API even if webhooks are enabled. Events can be triggered from either source.
 
 In order to prevent duplicate HomeKit triggers, if a webhook event is received then this plugin suppresses events from the SkyBell cloud for a period of 10 minutes afterwards (or vice versa if the SkyBell cloud event occurred first). This behaviour is implemented independently for each combination of doorbell and event type (button press or motion).
 
 In practice this means that the event notification will be used from the quickest source.
 
-### IFTTT Integration
+## IFTTT Integration
 
 *(This particular example is of dubious benefit because the SkyBell IFTTT channel is typically slower than this plugin polling the SkyBell cloud directly.)*
 
