@@ -25,15 +25,6 @@ Parameter | Description
 `name`    | The name of the doorbell as configured in the SkyBell HD app.
 `secret`  | The same as the `secret` value specified in the `config.json` file.
 
-## Command Line Trigger
-
-For example, to trigger a button press on the same machine that is running the Homebridge server:
-```Shell
-curl -d '{"name":"Front Door","secret":"My webhooks secret"}' http://localhost:47569/homebridge-skybell/trigger/button
-```
-
-Obviously the name, secret phrase, and port number should be replaced by appropriate values.
-
 ## Duplicate Event Suppression
 
 This plugin continues to poll the SkyBell cloud API even if webhooks are enabled. Events can be triggered from either source.
@@ -42,9 +33,20 @@ In order to prevent duplicate HomeKit triggers, if a webhook event is received t
 
 In practice this means that the event notification will be used from the quickest source.
 
-## IFTTT Integration
+## Example Usage
 
-*(This particular example is of dubious benefit because the SkyBell IFTTT channel is typically slower than this plugin polling the SkyBell cloud directly.)*
+### Command Line Trigger
+
+To trigger a button press on the same machine that is running the Homebridge server:
+```Shell
+curl -d '{"name":"Front Door","secret":"My webhooks secret"}' http://localhost:47569/homebridge-skybell/trigger/button
+```
+
+Obviously the name, secret phrase, and port number should be replaced by appropriate values.
+
+### IFTTT Integration
+
+*(This particular example is of dubious benefit because the SkyBell IFTTT channel is typically slower than this plugin polling the SkyBell cloud directly. See [below](#doorbell-packet-sniffer) for a better alternative.)*
 
 This plugin's webhooks can be invoked from an [IFTTT](https://ifttt.com/) applet. For example to trigger from [SkyBell IFTTT](https://ifttt.com/skybell) channel events an applet should be created as follows:
 * **If this**
@@ -64,8 +66,8 @@ If the webhooks server is behind NAT (network address translation) then a suitab
 
 Separate applets will need to be created for each doorbell. For motion detection events the *Your SkyBell HD detected motion* trigger should be used instead.
 
-## Quicker Button Press and Motion Events
+### Doorbell Packet Sniffer
 
 A better approach is to snoop on the [[CoAP packets sent and received by the doorbell|Protocol CoAP]]. This allows the HomeKit triggers to achieve similar latency to that of the SkyBell HD mobile push notifications.
 
-An [[example doorbell packet sniffer|Doorbell Packet Sniffer]] is provided. It requires the ability to run `tcpdump` on the gateway through which the doorbell's traffic is routed to the internet.
+An [[example doorbell packet sniffer|Doorbell Packet Sniffer]] is provided with this plugin. It requires the ability to run `tcpdump` on the gateway through which the doorbell's traffic is routed to the internet.
