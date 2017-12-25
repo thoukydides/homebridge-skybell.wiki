@@ -58,8 +58,8 @@ This plugin's webhooks can be invoked from an [IFTTT](https://ifttt.com/) applet
        * Content Type: `application/json`
        * Body: `{"name":"{{DeviceName}}","secret":"My webhooks secret"}`
 
-Again, the host name, port number and secret should be replaced by appropriate values. IFTTT will substitute `{{DeviceName}}` automatically with the correct name; it is does not need to be set manually.
+Again, the host name, port number and secret should be replaced by appropriate values. IFTTT will substitute the doorbell's name for `{{DeviceName}}`; it is does not need to be set manually.
 
-A suitable port forwarding rule may need to be configured so that IFTTT can access the webhooks server if it behind NAT (network address translation). It may also be necessary to use a dynamic DNS host such as [Duck DNS](http://www.duckdns.org/) to obtain a static host name.
+If the webhooks server is behind NAT (network address translation) then a suitable port forwarding rule may need to be configured on the router. It may also be necessary to use a dynamic DNS host such as [Duck DNS](http://www.duckdns.org/) to obtain a static hostname.
 
 Separate applets will need to be created for each doorbell. For motion detection events the *Your SkyBell HD detected motion* trigger should be used instead.
