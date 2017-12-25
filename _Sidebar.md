@@ -2,7 +2,7 @@
 * [[config.json]]
 * Quicker Events
   * [[Webhooks]]
-  * [[Doorbell Packet Sniffer|Low Latency Events]]
+  * [[Doorbell Packet Sniffer]]
 * SkyBell HD Protocol
   * [[Overview|Protocol Overview]]
   * [[App ↔ Cloud (HTTPS)|Protocol HTTPS]]
