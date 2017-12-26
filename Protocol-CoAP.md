@@ -4,9 +4,14 @@
 
 When originally launched the SkyBell HD exchanged CoAP (Constrained Application Protocol) messages with its cloud services without any encryption, authentication or integrity checking (as reported at Purdue University's [The 2017 Annual CERIAS Information Security Symposium](https://www.cerias.purdue.edu/assets/symposium/2017-posters/E30-545.pdf)). This made it easy to sniff exchanges and identify interesting events such as button presses and motion detection.
 
-A subsequent firmware update added encryption, presumably utilising DTLS (Datagram Transport Layer Security). However, this is insufficient to provide complete confidentiality. It is still possible to identify interesting events (button/motion and on-demand video) just by passively monitoring the packet lengths. These events can be detected far quicker by this method than is possible via polling the cloud services or using the [SkyBell IFTTT](https://ifttt.com/skybell) channel.
+A subsequent firmware update added encryption, presumably utilising DTLS (Datagram Transport Layer Security). However, this is insufficient to provide complete confidentiality. It is still possible to identify interesting events (button/motion and on-demand video) just by passively monitoring the packet lengths. These [[events can be detected far quicker|Webhooks Sniffer]] by this method than is possible via polling the cloud services or using the [SkyBell IFTTT](https://ifttt.com/skybell) channel.
 
-The (encrypted) CoAP packets are all carried in UDP datagrams with the source and destination port set to 5683. Lengths specified below are the size of the UDP data (payload), i.e. 8 bytes less than the *length* field in the UDP header. Due to the use of UDP the precise sequencing of these packets may vary, and some of the datagrams may also be dropped.
+Refer to the [[overview|Protocol Overview]] for the wider context of these packet exchanges.
+
+Note:
+* The (encrypted) CoAP packets are all carried in UDP datagrams with the source and destination port set to 5683.
+* Lengths specified below are the size of the UDP data (payload), i.e. 8 bytes less than the *length* field in the UDP header.
+* Due to the use of UDP the precise sequencing of these packets may vary, and some of the datagrams may also be dropped.
 
 ## Idle
 
