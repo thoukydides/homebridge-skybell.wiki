@@ -15,3 +15,4 @@ SkyBell HD Wi-Fi video doorbell plugin for [Homebridge](https://github.com/nfari
 * [[Protocol Overview]]
 * [[App ↔ Cloud (HTTPS)|Protocol HTTPS]]
 * [[Doorbell ↔ Cloud (CoAP)|Protocol CoAP]]
+* [[Doorbell ↔ Cloud ↔ App (SRTP)|Protocol SRTP]]
