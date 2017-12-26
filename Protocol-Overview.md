@@ -4,12 +4,12 @@
 
 SkyBell HD uses three main protocols between the doorbell, its cloud services hosted on AWS (Amazon Web Services), and the SkyBell HD phone app:
 * **CoAP (Constrained Application Protocol)**, presumably over DTLS (Datagram Transport Layer Security):
-  * This is the primary protocol used between the doorbell and cloud to exchange status and configuration information.
+  * This is the primary protocol used between the doorbell and cloud to exchange status and configuration information. See [[CoAP traffic patterns|Protocol CoAP]] for how [[events can be recognised|Webhooks Sniffer]].
 * **HTTPS (HTTP Secure)**:
   * This is used by the doorbell to send avatar images and recorded video to the cloud.
-  * It is also used by the app to communicate with the cloud, including to download previously recorded videos.
+  * It is also used by the app to communicate with the cloud, including to download previously recorded videos. See details of the [[HTTPS requests|Protocol HTTPS]].
 * **SRTP (Secure Real-time Protocol)**:
-  * This is used to transfer the video and audio for *Watch Live* calls between the doorbell and app (proxied via the cloud) only. The cloud does not record this stream.
+  * This is used to transfer the video and audio for *Watch Live* calls between the doorbell and app (proxied via the cloud) only. The cloud does not record this stream. See details of the [[SRTP streams|Protocol SRTP]].
 
 (Other protocols such as ARP, DHCP and NTP are also used for their usual purposes.)
 
@@ -102,17 +102,3 @@ If *Watch Live* is requested from the app then:
 ```
 
 A similar sequence occurs if a call is initiated following a button press, except that the doorbell continues its existing video recording.
-
-### SRTP Streams
-
-Six SRTP streams are used:
-
-SkyBell    | Payload type | Codec                       | Cloud port | Stream direction | Cloud port | Stream direction    |
----------- | ------------ | --------------------------- | ---------- | ---------------- | ---------- | ------------------- |
-Camera     | `96`         | Video (H.264)               | *X*        | SkyBell → Cloud  | *X* + 4    | Cloud → iOS/Android |
-Microphone | `97`         | Audio (8ksps 16-bit linear) | *X* + 2    | SkyBell → Cloud  | *X* + 6    | Cloud → iOS/Android |
-Speaker    | `97`         | Audio (8ksps 16-bit linear) | *X* + 2    | Cloud →  SkyBell | *X* + 6    | iOS/Android → Cloud |
-
-RTCP sender and receiver reports are transmitted on the next higher port number.
-
-The cloud services select the SSRC (Synchronisation Source identifier) and encryption key/salt values for each stream. Different SSRC values are used for the camera, microphone and speaker streams. However, all six streams use the same `AES_CM_128_HMAC_SHA1_80` key/salt. This enables the cloud servers to simply forward the SRTP packets without decrypting and reencrypting them (although it has the information required to do so).
