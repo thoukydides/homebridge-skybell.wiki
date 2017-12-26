@@ -6,7 +6,7 @@ When originally launched the SkyBell HD exchanged CoAP (Constrained Application 
 
 A subsequent firmware update added encryption, presumably utilising DTLS (Datagram Transport Layer Security). However, this is insufficient to provide complete confidentiality. It is still possible to identify interesting events (button/motion and on-demand video) just by passively monitoring the packet lengths. These [[events can be detected far quicker|Webhooks Sniffer]] by this method than is possible via polling the cloud services or using the [SkyBell IFTTT](https://ifttt.com/skybell) channel.
 
-Refer to the [[overview|Protocol Overview]] for the wider context of these packet exchanges.
+Refer to the [[protocol overview|Protocol Overview]] for the wider context of these packet exchanges.
 
 Note:
 * The (encrypted) CoAP packets are all carried in UDP datagrams with the source and destination port set to 5683.
