@@ -337,6 +337,8 @@ Example response body:
 }
 ```
 
+The video is H.264 encoded, accompanied by 8ksps MPEG AAC audio.
+
 ### Get Application Subscriptions
 
 ```HTTP
