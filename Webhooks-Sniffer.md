@@ -2,21 +2,16 @@
 
 If the [[length of CoAP packets|Protocol CoAP]] transmitted and received by the SkyBell HD doorbell can be observed then it is possible to detect button press and motion events far quicker than is possible by polling the cloud services.
 
-An example of how to do this by running `tcpdump` on the gateway through which the doorbell traffic is routed can be found in this [gist](https://gist.github.com/thoukydides/27eb6abd1bb84c78f2f9a4f0d9d111a2).
+This example uses `tcpdump` on the gateway through which the doorbell traffic is routed.
 
 Unfortunately it is not possible to distinguish between button press and motion using this technique. Hence, this example always triggers the HomeKit motion sensor event regardless of the actual cause.
 
-## Prerequisites
-
-The following are required to use this technique:
-* [homebridge-skybell](https://github.com/thoukydides/homebridge-skybell) should be installed with webhooks configured (i.e. `port` and `secret` specified in `config.json`).
-* A gateway/router with `ssh` access enabled and able to run `tcpdump`.
-
 ## Installation
 
-Start by [[configuring the webhooks server|Webhooks]].
-
-Then save the [files from this gist](https://gist.github.com/thoukydides/27eb6abd1bb84c78f2f9a4f0d9d111a2) to appropriate locations. On a recent Ubuntu distribution (e.g. Ubuntu 16.04.3 LTS *Xenial*) using `systemd` they should be placed as follows:
+Install the doorbell packet sniffer as follows:
+1. Configure the router to allow `ssh` login without a password, e.g. by adding your public key to its `authorized_keys` file.
+1. Configure this plugin's [[webhooks server|Webhooks]] by specifying a `port` (and optionally a `secret`) in the [Homebridge `config.json`](config.json) file.
+1. Save the [files from this gist](https://gist.github.com/thoukydides/27eb6abd1bb84c78f2f9a4f0d9d111a2) to appropriate locations. On a recent Ubuntu distribution (e.g. Ubuntu 16.04.3 LTS *Xenial*) using `systemd` they should be placed as follows:
 
 File | Location
 ---- | --------
@@ -50,11 +45,21 @@ Variable                    | Examples                    | Description
 
 ## Starting and Stopping
 
-Use the following commands to start, stop and monitor the process:
+Start the doorbell sniffer process using:
+```
+sudo systemctl daemon-reload
+sudo systemctl start skybell-sniff
+sudo systemctl enable skybell-sniff
+```
 
-Command                               | Description
-------------------------------------- | -----------
-`sudo systemctl start skybell-sniff`  | Start process
-`sudo systemctl stop skybell-sniff`   | Stop process
-`sudo systemctl status skybell-sniff` | Check status
-`journalctl -u skybell-sniff -f`      | Monitor activity
+The following commands can be used to control and monitor the process:
+
+Command                                | Description
+-------------------------------------- | -----------
+`sudo systemctl daemon-reload`         | Re-read `/etc/systemd/system/skybell-sniff.service` after any changes
+`sudo systemctl start skybell-sniff`   | Start the process now
+`sudo systemctl stop skybell-sniff`    | Stop the process
+`sudo systemctl enable skybell-sniff`  | Start process automatically at boot
+`sudo systemctl disable skybell-sniff` | Prevent the process from being automatically started
+`sudo systemctl status skybell-sniff`  | Check status
+`journalctl -u skybell-sniff -f`       | Monitor activity
