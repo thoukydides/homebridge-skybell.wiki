@@ -7,3 +7,4 @@
   * [[Protocol Overview]]
   * [[App ↔ Cloud (HTTPS)|Protocol HTTPS]]
   * [[Doorbell ↔ Cloud (CoAP)|Protocol CoAP]]
+  * [[Doorbell ↔ Cloud (SRTP) ↔ App|Protocol SRTP]]
