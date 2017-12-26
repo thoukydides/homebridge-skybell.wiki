@@ -1,6 +1,6 @@
-# Low-latency Events by Monitoring SkyBell HD CoAP Packets
+# Quicker Events by Sniffing Doorbell CoAP Packets
 
-If the [[CoAP|Protocol CoAP]] packets transmitted and received by the SkyBell HD doorbell can be observed then it is possible to detect button press and motion events far quicker than is possible by polling the cloud services.
+If the [[length of CoAP packets|Protocol CoAP]] transmitted and received by the SkyBell HD doorbell can be observed then it is possible to detect button press and motion events far quicker than is possible by polling the cloud services.
 
 An example of how to do this by running `tcpdump` on the gateway through which the doorbell traffic is routed can be found in this [gist](https://gist.github.com/thoukydides/27eb6abd1bb84c78f2f9a4f0d9d111a2).
 
@@ -14,11 +14,13 @@ The following are required to use this technique:
 
 ## Installation
 
-On a recent Ubuntu distribution (e.g. Ubuntu 16.04.3 LTS *Xenial*) using `systemd` save the files from the gist in the following locations:
+Start by [[configuring the webhooks server|Webhooks]].
+
+Then save the [files from this gist](https://gist.github.com/thoukydides/27eb6abd1bb84c78f2f9a4f0d9d111a2) to appropriate locations. On a recent Ubuntu distribution (e.g. Ubuntu 16.04.3 LTS *Xenial*) using `systemd` they should be placed as follows:
 
 File | Location
 ---- | --------
-[`skybell-sniff-pl`](https://gist.github.com/thoukydides/27eb6abd1bb84c78f2f9a4f0d9d111a2#file-skybell-sniff-pl) | `/usr/bin/skybell-sniff.pl` (or an alternative location of your choice)
+[`skybell-sniff-pl`](https://gist.github.com/thoukydides/27eb6abd1bb84c78f2f9a4f0d9d111a2#file-skybell-sniff-pl) | `/usr/local/bin/skybell-sniff.pl` (or an alternative location of your choice)
 [`skybell-sniff.service`](https://gist.github.com/thoukydides/27eb6abd1bb84c78f2f9a4f0d9d111a2#file-skybell-sniff-service) | `/etc/systemd/system/skybell-sniff.service`
 [`skybell-sniff`](https://gist.github.com/thoukydides/27eb6abd1bb84c78f2f9a4f0d9d111a2#file-skybell-sniff) | `/etc/default/skybell-sniff`
 
