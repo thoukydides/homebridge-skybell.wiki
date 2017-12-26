@@ -88,6 +88,7 @@ The following requests are supported:
 * [Change Device Settings](#change-device-settings)
 * Get
   * [Activity List](#get-activity-list)
+  * [Activity Video](#get-activity-video)
   * [Application Subscriptions](#get-application-subscriptions)
   * [Applications List](#get-applications-list)
   * [Avatar](#get-avatar)
@@ -285,7 +286,7 @@ Example response body:
 ```JSON
 {}
 ```
-    
+
 ### Get Activity List
 
 ```HTTP
@@ -317,6 +318,24 @@ The `event` can be any of:
 * `device:sensor:motion`
 * `device:sensor:button`
 * `application:on-demand`
+
+The `id` can be used as the `<Call_ID>` in a [Get Activity Video](#get-activity-video) request to obtain the URL for downloading the associated video recording.
+
+### Get Activity Video
+
+```HTTP
+GET https://cloud.myskybell.com/api/v3/subscriptions/<Subscription_ID>/activities/<Call_ID>/video/
+GET https://cloud.myskybell.com/api/v3/devices/<Device_ID>/activities/<Call_ID>/video/
+```
+
+Obtain the URL for downloading video `<Call_ID>` recorded by the doorbell identified either by `<Subscription_ID>` or `<Device_ID>`.
+
+Example response body:
+```JSON
+{
+    "url": "https://production-video-download.s3.amazonaws.com/ebe04fdd543efab2674f5349/a075fece-0afd-5cb7-ba18-37f575007729_ebe04fdd543efab2674f5349.mp4?AWSAccessKeyId=ASIAJE3OFQLDLDZANIVA&Expires=1514057338&Signature=VGhlIGJ1bGxkb3plciBvdXRzaWRl&x-amz-security-token=QXQgZWlnaHQgb%2BKAmWNsb2NrIG9uIFRodXJzZGF5IG1vcm5pbmcgQXJ0aHVyIGRpZG7igJl0IGZlZWwgdmVyeSBnb29kLiBIZQp3b2tlIHVwIGJsZWFyaWx5LCBnb3QgdXAsIHdhbmRlcmVkIGJsZWFyaWx5IHJvdW5kIGhpcyByb29tLCBvcGVuZWQgYSB3aW5kb3csCnNhdyBhIGJ1bGxkb3plciwgZm91bmQgaGlzIHNsaXBwZXJzLCBhbmQgc3RvbXBlZCBvZmYgdG8gdGhlIGJhdGhyb29tIHRvIHdhc2guClRvb3RocGFzdGUgb24gdGhlIGJydXNoIOKAkyBzby4gU2NydWIuClNoYXZpbmcgbWlycm9yIOKAkyBwb2ludGluZyBhdCB0aGUgY2VpbGluZy4gSGUgYWRqdXN0ZWQgaXQuIEZvciBhIG1vbWVudAppdCByZWZsZWN0ZWQgYSBzZWNvbmQgYnVsbGRvemVyIHRocm91Z2ggdGhlIGJhdGhyb29tIHdpbmRvdy4gUHJvcGVybHkgYWRqdXN0ZWQsCml0IHJlZmxlY3RlZCBBcnRodXIgRGVudOKAmXMgYnJpc3RsZXMuIEhlIHNoYXZ"
+}
+```
 
 ### Get Application Subscriptions
 
