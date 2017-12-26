@@ -41,7 +41,7 @@ Variable                    | Examples                    | Description
 `ROUTER_HOST`               | `192.168.0.1`               | The hostname or IP address of the gateway/router.
 `ROUTER_USER`               | `root`                      | The `ssh` username for connecting to the gateway/router to run `tcpdump`.
 
-`SKYBELL_CMD_TCPDUMP` and `SKYBELL_CMD_MOTION` may also be modified to execute different commands to launch `tcpdump` on the router and when a button press or motion is detected.
+`SKYBELL_CMD_TCPDUMP` and `SKYBELL_CMD_MOTION` may also be modified to change how `tcpdump` is launched, or to execute a different command when a button press or motion is detected.
 
 ## Starting and Stopping
 
