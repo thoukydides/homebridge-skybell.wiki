@@ -4,6 +4,8 @@
 
 The SkyBell HD app uses HTTPS requests to communicate with the cloud services, including retrieval of recorded videos. The video and audio streams for *Watch Live* calls are carried over SRTP.
 
+Refer to the [[protocol overview|Protocol Overview]] and details of [[SRTP streams|Protocol SRTP]] for more information.
+
 Note:
 * Responses shown below have been reformatted to be more readable. The actual responses from the SkyBell cloud services do not have whitespace (unless part of values).
 * All identifiers and keys have been consistently replaced by random values of the same format.
@@ -21,11 +23,11 @@ Header                 | Value                   | Comments
 
 ## Response Status
 
-Successful requests return a `2xx` status code, e.g.:
+Successful requests return a `2xx` status code:
 * `200 OK`
 * `202 Accepted`
 
-Errors are indicated by a `4xx` status code, e.g.:
+Errors are indicated by a `4xx` status code:
 * `400 Bad Request`
 * `401 Unauthorized`
 * `403 Forbidden`
