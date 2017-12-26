@@ -1,6 +1,6 @@
 * [Project Home](..)
 * [[config.json]]
-* Quicker Events
+* Quicker Button/Motion Events
   * [[Webhooks]]
   * [[Doorbell Packet Sniffer|Webhooks Sniffer]]
 * SkyBell HD Protocol
