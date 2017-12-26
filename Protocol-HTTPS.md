@@ -97,6 +97,7 @@ The following requests are supported:
   * [Subscriptions List](#get-subscriptions-list)
   * [User Information](#get-user-information)
 * [Register Application](#register-application)
+* [Unregister Application](#unregister-application)
 
 The [Login](#login) request must be used to obtain an `<Access_Token>` before any of the other requests can be used.
 
@@ -711,5 +712,19 @@ Example request body:
     "appId":    "A31E7DF3-E0A1-5422-B7C9-68526B43EDF9",
     "protocol": "apns",
     "token":    "FC69F14EDDADD554614AADE4AD06B6AB7E0DEE8163C7E14BBDB6D3E74B2B2B62"
+}
+```
+
+### Unregister Application
+
+```HTTP
+POST https://cloud.myskybell.com/api/v3/unregister/
+```
+Unregister an application that was previously registered using the [Register Application](#register-application) request. Use the `<App_UUID>` (see [Request Headers](#request-headers)) for `appId`.
+
+Example request body:
+```JSON
+{
+    "appId":    "A31E7DF3-E0A1-5422-B7C9-68526B43EDF9"
 }
 ```
