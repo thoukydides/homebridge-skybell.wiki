@@ -70,4 +70,4 @@ Separate applets will need to be created for each doorbell. For motion detection
 
 A better approach is to snoop on the [[CoAP packets sent and received by the doorbell|Protocol CoAP]]. This allows the HomeKit triggers to achieve similar latency to that of the SkyBell HD mobile push notifications.
 
-An [[example doorbell packet sniffer|Doorbell Packet Sniffer]] is provided with this plugin. It requires the ability to run `tcpdump` on the gateway through which the doorbell's traffic is routed to the internet.
+An [[example doorbell packet sniffer|Webhooks Sniffer]] is provided with this plugin. It requires the ability to run `tcpdump` on the gateway through which the doorbell's traffic is routed to the internet.
