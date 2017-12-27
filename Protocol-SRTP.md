@@ -2,25 +2,40 @@
 
 :warning: *The following description is based on sniffing the (encrypted) packets sent and received by a SkyBell HD doorbell and its companion iPhone app. There may be significant errors and omissions.*
 
-*Watch Live* calls are carried over six SRTP as described below.
-
+The video and audio for *Watch Live* calls is carried over six SRTP streams, each with an accompanying RTCP channel. These are all proxied via the cloud services:
+```
+┌────────────┐                   ┌─────┐                    ┌─────────────┐
+│ SkyBell HD │                   │ AWS │                    │ iOS/Android │
+└─────┬──────┘                   └──┬──┘                    └──────┬──────┘
+      │                             │                              │
+      │                           ┌─┴─┐                            │
+      │Camera     (SRTP)    Port X│   │Port X+4   (SRTP)   Video in│
+      ├──────────────────────────►│   ├───────────────────────────►│
+      │           (RTCP)  Port X+1│ S │Port X+5   (RTCP)           │
+      ├──────────────────────────►│ R ├───────────────────────────►│
+      │                           │ T │                            │
+      │Microphone (SRTP)  Port X+2│ P │Port X+6   (SRTP)   Audio in│
+      ├──────────────────────────►│   ├───────────────────────────►│
+      │           (RTCP)  Port X+3│ p │Port X+7   (RTCP)           │
+      ├──────────────────────────►│ r ├───────────────────────────►│
+      │                           │ o │                            │
+      │Speaker    (SRTP)  Port X+2│ x │Port X+6   (SRTP)  Audio out│
+      │◄──────────────────────────┤ y │◄───────────────────────────┤
+      │           (RTCP)  Port X+3│   │Port X+7   (RTCP)           │
+      │◄──────────────────────────┤   │◄───────────────────────────┤
+      │                           └─┬─┘                            │
+      │                             │                              │
+```
 Refer to the [[overview|Protocol Overview]] and [[HTTPS requests|Protocol HTTPS]] for details of how these streams are established.
 
-## SRTP Streams
+## Codecs
 
-Six SRTP streams are used to send live video and audio between the doorbell and the SkyBell HD, proxied via the cloud services. All parameters are selected by the cloud services:
+The video and audio codecs are:
 
-SkyBell    | Payload type | Codec                       | Cloud port | Stream direction | Cloud port | Stream direction    |
----------- | ------------ | --------------------------- | ---------- | ---------------- | ---------- | ------------------- |
-Camera     | `96`         | Video (H.264)               | *X*        | SkyBell → Cloud  | *X* + 4    | Cloud → iOS/Android |
-Microphone | `97`         | Audio (8ksps 16-bit linear) | *X* + 2    | SkyBell → Cloud  | *X* + 6    | Cloud → iOS/Android |
-Speaker    | `97`         | Audio (8ksps 16-bit linear) | *X* + 2    | Cloud →  SkyBell | *X* + 6    | iOS/Android → Cloud |
-
-Note that the same port numbers are used for the audio streams in both directions.
-
-## RTCP (RTP Control Protocol)
-
-RTCP sender and receiver reports are transmitted on the next higher port number (*X* + 1, *X* + 3, *X* + 5, and *X* + 7).
+Media | SkyBell              | RTCP Payload Type | Codec                      
+----- | -------------------- | ----------------- | -----
+Video | Camera               | `96`              | H.264/MPEG-4 AVC, 1080/720p/480p, up to 30 fps
+Audio | Microphone & Speaker | `97`              | 16-bit LPCM, 8ksps, little-endian (**not** L16)
 
 ## SSRC (Synchronisation Source identifier)
 
@@ -28,6 +43,6 @@ Different SSRC values are used for the camera, microphone and speaker streams. T
 
 ## Cryptographic Attributes
 
-The same `AES_CM_128_HMAC_SHA1_80` crypto-suite and key/salt values are used for all six streams.
+The SRTP streams are protected using the `AES_CM_128_HMAC_SHA1_80` crypto-suite.
 
-This enables the cloud servers to simply forward the SRTP packets without decrypting and re-encrypting them. However, since the cloud services know the key/salt values this cannot be considered end-to-end encryption.
+The same *key* and *salt* values are used for all six streams. This enables the cloud servers to simply forward the SRTP packets without decrypting and re-encrypting them. However, since the cloud services know the key/salt values this cannot be considered end-to-end encryption.
