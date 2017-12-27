@@ -32,10 +32,10 @@ Refer to the [[overview|Protocol Overview]] and [[HTTPS requests|Protocol HTTPS]
 
 The video and audio codecs are:
 
-Media | SkyBell              | RTCP Payload Type | Codec                      
------ | -------------------- | ----------------- | -----
-Video | Camera               | `96`              | H.264/MPEG-4 AVC, 1080/720p/480p, up to 30 fps
-Audio | Microphone & Speaker | `97`              | 16-bit LPCM, 8ksps, little-endian (**not** L16)
+Media | SkyBell              | RTCP PT | Codec                      
+----- | -------------------- | ------- | -----
+Video | Camera               | `96`    | H.264/MPEG-4 AVC <br> 1080, 720p, or 480p <br> up to 30 fps
+Audio | Microphone & Speaker | `97`    | 16-bit LPCM <br> 8ksps <br> little-endian (**not** L16)
 
 ## SSRC (Synchronisation Source identifier)
 
