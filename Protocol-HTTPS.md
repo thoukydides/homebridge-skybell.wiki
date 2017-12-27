@@ -179,7 +179,7 @@ Start a *Watch Live* call to the doorbell identified by `<Device_ID>`. This retu
 
 Only a single call to each doorbell is supported per `<Client_UUID>` (see [Request Headers](#request-headers)).
 
-This request is **not** used to retrieve recorded videos; they are not streamed over SRTP.
+This request is **not** used to retrieve recorded videos; use the [Get Activity Video](#get-activity-video) request instead.
 
 Example response body:
 ```JSON
@@ -329,6 +329,8 @@ GET https://cloud.myskybell.com/api/v3/devices/<Device_ID>/activities/<Call_ID>/
 ```
 
 Obtain the URL for downloading video `<Call_ID>` recorded by the doorbell identified either by `<Subscription_ID>` or `<Device_ID>`.
+
+This request is **not** used to start a *Watch Live* call; use the [Call Start](#call-start) request instead.
 
 Example response body:
 ```JSON
