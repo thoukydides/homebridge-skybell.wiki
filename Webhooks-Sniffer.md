@@ -2,7 +2,27 @@
 
 If the [[length of CoAP packets|Protocol CoAP]] transmitted and received by the SkyBell HD doorbell can be observed then it is possible to detect button press and motion events far quicker than is possible by polling the cloud services.
 
-This example uses `tcpdump` on the gateway through which the doorbell traffic is routed.
+This example uses `tcpdump` on the gateway through which the doorbell traffic is routed, e.g.
+```
+> sudo /usr/sbin/tcpdump -lpnttti eth0 port 5683
+tcpdump: verbose output suppressed, use -v or -vv for full protocol decode
+listening on eth0, link-type EN10MB (Ethernet), capture size 65535 bytes
+00:00:00.000000 IP 192.168.0.32.5683 > 52.35.62.156.5683: UDP, length 321
+00:00:00.186781 IP 52.35.62.156.5683 > 192.168.0.32.5683: UDP, length 97
+00:00:30.119438 IP 192.168.0.32.5683 > 52.42.76.29.5683: UDP, length 113
+00:00:00.180830 IP 52.42.76.29.5683 > 192.168.0.32.5683: UDP, length 97
+00:00:31.578260 IP 192.168.0.32.5683 > 34.209.18.59.5683: UDP, length 321
+00:00:00.174976 IP 34.209.18.59.5683 > 192.168.0.32.5683: UDP, length 97
+00:00:09.966205 IP 192.168.0.32.5683 > 34.209.18.59.5683: UDP, length 465
+00:00:00.193465 IP 34.209.18.59.5683 > 192.168.0.32.5683: UDP, length 49
+00:00:20.953641 IP 192.168.0.32.5683 > 35.162.98.95.5683: UDP, length 113
+00:00:00.176905 IP 35.162.98.95.5683 > 192.168.0.32.5683: UDP, length 97
+00:00:32.400016 IP 192.168.0.32.5683 > 52.42.76.29.5683: UDP, length 321
+00:00:02.366409 IP 192.168.0.32.5683 > 52.42.76.29.5683: UDP, length 321
+00:00:00.356414 IP 52.42.76.29.5683 > 192.168.0.32.5683: UDP, length 97
+00:00:30.591193 IP 192.168.0.32.5683 > 52.42.76.29.5683: UDP, length 113
+00:00:00.181289 IP 52.42.76.29.5683 > 192.168.0.32.5683: UDP, length 97
+```
 
 Unfortunately it is not possible to distinguish between button press and motion using this technique. Hence, this example always triggers the HomeKit motion sensor event regardless of the actual cause.
 
