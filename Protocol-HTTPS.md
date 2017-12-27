@@ -736,6 +736,21 @@ Example request body:
 }
 ```
 
+Example response body:
+```JSON
+{
+    "appId":       "A31E7DF3-E0A1-5422-B7C9-68526B43EDF9",
+    "currentUser": "734645249844ae47b3e020db",
+    "token":       "FC69F14EDDADD554614AADE4AD06B6AB7E0DEE8163C7E14BBDB6D3E74B2B2B62",
+    "protocol":    "apns",
+    "state":       "enabled",
+    "createdAt":   "2017-01-05T13:29:48.847Z",
+    "updatedAt":   "2017-01-05T13:29:48.847Z",
+    "id":          "6792a8b9a80d64ff86237008",
+    "endpointArn": "arn:aws:sns:us-west-2:394986918768:endpoint/APNS/skybell-v3/c2b82795-849e-3dfe-be21-281290257d06"
+}
+```
+
 ### Unregister Application
 
 ```HTTP
@@ -746,6 +761,21 @@ Unregister an application that was previously registered using the [Register App
 Example request body:
 ```JSON
 {
-    "appId":    "A31E7DF3-E0A1-5422-B7C9-68526B43EDF9"
+    "appId": "A31E7DF3-E0A1-5422-B7C9-68526B43EDF9"
+}
+```
+
+Example response body:
+```JSON
+{
+    "appId":       "A31E7DF3-E0A1-5422-B7C9-68526B43EDF9",
+    "currentUser": null,
+    "token":       "FC69F14EDDADD554614AADE4AD06B6AB7E0DEE8163C7E14BBDB6D3E74B2B2B62",
+    "protocol":    "apns",
+    "state":       "enabled",
+    "createdAt":   "2017-01-05T13:29:48.847Z",
+    "updatedAt":   "2017-01-05T13:29:48.847Z",
+    "endpointArn": "arn:aws:sns:us-west-2:394986918768:endpoint/APNS/skybell-v3/c2b82795-849e-3dfe-be21-281290257d06",
+    "id":          "6792a8b9a80d64ff86237008"
 }
 ```
