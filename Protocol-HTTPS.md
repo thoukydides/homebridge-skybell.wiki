@@ -510,12 +510,12 @@ Example response body:
 {
     "appId":       "B3A12056-1830-5AAD-BC8D-57790E5A476A",
     "currentUser": "734645249844ae47b3e020db",
-    "token":       "CEA2ACE503FAA23F8FBC5E15A5A55796D415DA7B4A2F59C11004458F58E51599",
-    "protocol":    "apns",
+    "token":       "APA91bHPRgkF3JUikC4ENAHEeMrd41Zxv3hVZjC9KtT8OvPVGJ-hQMRKRrZuJAEcl7B338qju59zJMjw2DELjzEvxwYv7hH5Ynpc1ODQ0aT4U4OFEeco8ohsN5PjL1iC2dNtk2BAokeMCg2ZXKqpc8FXKmhX94kIxQ",
+    "protocol":    "gcm",
     "state":       "enabled",
     "createdAt":   "2017-02-23T08:43:24.723Z",
     "updatedAt":   "2017-05-12T13:23:01.920Z",
-    "endpointArn": "arn:aws:sns:us-west-2:394986918768:endpoint/APNS/skybell-v3/1a7864ac-d0a4-3a7a-9ebf-f875a748ccb2",
+    "endpointArn": "arn:aws:sns:us-west-2:394986918768:endpoint/GCM/skybell-v3-google/1a7864ac-d0a4-3a7a-9ebf-f875a748ccb2",
     "id":          "895dc5e56c5f3be0780e3e8d"
 }]
 
@@ -727,14 +727,23 @@ Example response body:
 ```HTTP
 POST https://cloud.myskybell.com/api/v3/register/
 ```
-Register an application to receive mobile push notifications from [Amazon SNS Mobile Push Notifications](http://docs.aws.amazon.com/sns/latest/dg/SNSMobilePush.html). Use the `<App_UUID>` (see [Request Headers](#request-headers)) for `appId`. Set `token` to the *device token* for APNs (Apple Push Notification service) or the *registration ID* for GCM (Google Cloud Messaging for Android).
+Register an application to receive mobile push notifications from [Amazon SNS Mobile Push Notifications](http://docs.aws.amazon.com/sns/latest/dg/SNSMobilePush.html). Use the `<App_UUID>` (see [Request Headers](#request-headers)) for `appId`.
 
-Example request body:
+Example request body for APNs (Apple Push Notification service), with `token` set to the *device token*:
 ```JSON
 {
     "appId":    "A31E7DF3-E0A1-5422-B7C9-68526B43EDF9",
     "protocol": "apns",
     "token":    "FC69F14EDDADD554614AADE4AD06B6AB7E0DEE8163C7E14BBDB6D3E74B2B2B62"
+}
+```
+
+Example request body for GCM (Google Cloud Messaging for Android), with `token` set to the *registration ID*:
+```JSON
+{
+    "appId":    "B3A12056-1830-5AAD-BC8D-57790E5A476A",
+    "protocol": "gcm",
+    "token":    "APA91bHPRgkF3JUikC4ENAHEeMrd41Zxv3hVZjC9KtT8OvPVGJ-hQMRKRrZuJAEcl7B338qju59zJMjw2DELjzEvxwYv7hH5Ynpc1ODQ0aT4U4OFEeco8ohsN5PjL1iC2dNtk2BAokeMCg2ZXKqpc8FXKmhX94kIxQ"
 }
 ```
 
