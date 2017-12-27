@@ -528,7 +528,7 @@ The `id` values can be used for the `<App_ID>` (combined with the same `User_ID`
 GET https://cloud.myskybell.com/api/v3/subscriptions/<Subscription_ID>/avatar/
 GET https://cloud.myskybell.com/api/v3/devices/<Device_ID>/avatar/
 ```
-Obtain the URL for the most recent avatar that a doorbell has provided, identified either by `<Subscription_ID>` or `<Device_ID>`. The avatar is typically updated once an hour.
+Obtain the URL for the most recent avatar that a doorbell has provided, identified either by `<Subscription_ID>` or `<Device_ID>`. The avatar is typically updated once an hour. If there is a more recent activity then the `media` (and `mediaSmall`) values from the [Get Activity List](#get-activity-list) request may provide a more up to date image.
 
 Example response body:
 ```JSON
