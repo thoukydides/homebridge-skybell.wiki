@@ -255,7 +255,7 @@ Name                 | Configures       | Value
 `chime_level`        | Outdoor Chime    | `0` (outdoor chime off),  `1` (low),  `2` (medium), or `3` (high)
 `motion_policy`      | Motion Detection | `disabled` or `call`
 `motion_threshold`   | Motion Detection | `100` (low), `50` (medium), or `32` (high)
-`video_profile`      | Image Quality    | `0` (1080p), `1` (720p), `2` (720p), or `3` (480p)
+`video_profile`      | Image Quality    | `0` (1080p), `1` (720p better), `2` (720p good), or `3` (480p)
 
 These additional settings are not normally user-accessible *(and hence should probably not be modified)*:
 
@@ -321,6 +321,8 @@ The `event` can be any of:
 
 The `id` can be used as the `<Call_ID>` in a [Get Activity Video](#get-activity-video) request to obtain the URL for downloading the associated video recording.
 
+`media` and `mediaSmall` provide URLs for 1280×720 and 248×140 thumbnail images for the activity.
+
 ### Get Activity Video
 
 ```HTTP
@@ -339,7 +341,7 @@ Example response body:
 }
 ```
 
-The video is H.264 encoded, accompanied by 8ksps MPEG AAC audio.
+The video is H.264 encoded 1280×720 resolution (regardless of the configured `video_profile`), accompanied by 8ksps MPEG AAC audio.
 
 ### Get Application Subscriptions
 
