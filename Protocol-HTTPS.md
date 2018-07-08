@@ -319,18 +319,18 @@ The `event` can be any of:
 * `device:sensor:button`
 * `application:on-demand`
 
-The `id` can be used as the `<Call_ID>` in a [Get Activity Video](#get-activity-video) request to obtain the URL for downloading the associated video recording.
+The `id` can be used as the `<Activity_ID>` in a [Get Activity Video](#get-activity-video) request to obtain the URL for downloading the associated video recording.
 
 `media` and `mediaSmall` provide URLs for 1280×720 and 248×140 thumbnail images for the activity.
 
 ### Get Activity Video
 
 ```HTTP
-GET https://cloud.myskybell.com/api/v3/subscriptions/<Subscription_ID>/activities/<Call_ID>/video/
-GET https://cloud.myskybell.com/api/v3/devices/<Device_ID>/activities/<Call_ID>/video/
+GET https://cloud.myskybell.com/api/v3/subscriptions/<Subscription_ID>/activities/<Activity_ID>/video/
+GET https://cloud.myskybell.com/api/v3/devices/<Device_ID>/activities/<Activity_ID>/video/
 ```
 
-Obtain the URL for downloading video `<Call_ID>` recorded by the doorbell identified either by `<Subscription_ID>` or `<Device_ID>`.
+Obtain the URL for downloading video `<Activity_ID>` recorded by the doorbell identified either by `<Subscription_ID>` or `<Device_ID>`.
 
 This request is **not** used to start a *Watch Live* call; use the [Call Start](#call-start) request instead.
 
