@@ -654,6 +654,8 @@ Example response body:
 ```
 The `id` value can be used for the `<Device_ID>` in other requests that identify a specific doorbell.
 
+:warning: *The last update to the `avatar` returned via this request appears to have been on the 17th October 2018. Use the [Get Device Avatar](#get-device-avatar) request instead.*
+
 ### Get Subscriptions List
 
 ```HTTP
