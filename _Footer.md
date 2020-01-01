@@ -1,1 +1,1 @@
-Copyright © 2017 Alexander Thoukydides
+Copyright © 2017-2020 Alexander Thoukydides
