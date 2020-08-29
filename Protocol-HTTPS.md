@@ -16,10 +16,11 @@ Each HTTPS request should include the following headers:
 
 Header                 | Value                   | Comments
 ---------------------- | ----------------------- | --------
-`Content_Type:`        | `application/json`      | The body of the request (if any) and response is always JSON encoded.
+`Content-Type:`        | `application/json`      | The body of the request (if any) and response is always JSON encoded.
 `Authorization:`       | `Bearer <Access_Token>` | The `<Access_Token>` is obtained from the [Login](#login) request, and is specific to a single `<App_UUID>` and `<Client_UUID>`. This header may be omitted from the Login request itself.
-`x_skybell_app_id:`    | `<App_UUID>`            | This identifies a particular mobile device that can receive mobile push notifications. It can be an arbitrary string. The SkyBell HD app uses a version 5 UUID ([RFC 4122](https://tools.ietf.org/html/rfc4122)). If notifications are being used then this needs to be constant for a particular device, otherwise any random identifier can be used that is constant during a sessions.
-`x_skybell_client_id:` | `<Client_UUID>`         | This is used to distinguish between concurrent calls to the same doorbell. Any random identifier can be used that is constant during a session.
+`user-agent`           | `<Project>/<Version>`   | A description of the software being used to access the API. This is used by SkyBell Technologies to analyse usage of their servers by third-party projects.
+`x-skybell-app-id:`    | `<App_UUID>`            | This identifies a particular mobile device that can receive mobile push notifications. It can be an arbitrary string. The SkyBell HD app uses a version 5 UUID ([RFC 4122](https://tools.ietf.org/html/rfc4122)). If notifications are being used then this needs to be constant for a particular device, otherwise any random identifier can be used that is constant during a sessions.
+`x-skybell-client-id:` | `<Client_UUID>`         | This is used to distinguish between concurrent calls to the same doorbell. Any random identifier can be used that is constant during a session.
 
 ## Response Status
 
