@@ -46,6 +46,10 @@ Obviously the name, secret phrase, and port number should be replaced by appropr
 
 ### IFTTT Integration
 
+**IFTTT announced that the SkyBell HD service would be removed from 7th October 2020 because it was no longer supported by the SkyBell HD team.**
+
+<del>
+
 *(This particular example is of dubious benefit because the SkyBell IFTTT channel is typically slower than this plugin polling the SkyBell cloud directly. See [below](#doorbell-packet-sniffer) for a better alternative.)*
 
 This plugin's webhooks can be invoked from an [IFTTT](https://ifttt.com/) applet. For example to trigger from [SkyBell IFTTT](https://ifttt.com/skybell) channel events an applet should be created as follows:
@@ -65,6 +69,7 @@ Again, the host name, port number and secret should be replaced by appropriate v
 If the webhooks server is behind NAT (network address translation) then a suitable port forwarding rule may need to be configured on the router. It may also be necessary to use a dynamic DNS host such as [Duck DNS](http://www.duckdns.org/) to obtain a static hostname.
 
 Separate applets will need to be created for each doorbell. For motion detection events the *Your SkyBell HD detected motion* trigger should be used instead.
+</del>
 
 ### Doorbell Packet Sniffer
 
